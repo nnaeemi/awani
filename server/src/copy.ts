@@ -38,3 +38,21 @@ export const CONFIRMATION = {
   signoff: 'With gratitude,',
   signature: 'AWANI',
 };
+
+/** Sent by Neema with: npm run orders:email -- <order> --stage production --send */
+export const PRODUCTION = {
+  subject: 'Your AWANI piece is being made',
+  body: [
+    'Your order is now in the hands of our artisans in the Sacred Valley.',
+    "Every piece is made by hand, so it takes the time it takes. We'll email you again when it ships, with tracking.",
+  ],
+};
+
+/** Sent by Neema with: npm run orders:email -- <order> --stage shipped --tracking ... --send */
+export const SHIPPED = {
+  subject: 'Your AWANI order has shipped',
+  body: ['Your order is on its way.'],
+  tracking: 'Tracking number',
+  trackingLink: 'Track your package',
+  closing: 'A reminder: hand wash only, in cool water with natural shampoo. Lay flat to dry, out of the sun. We hope it walks beside you for a long time.',
+};

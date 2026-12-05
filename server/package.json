@@ -11,7 +11,9 @@
     "start": "node dist/index.js",
     "type-check": "tsc --noEmit",
     "test": "vitest run",
-    "sync-catalog": "tsx --env-file-if-exists=.env scripts/syncStripeCatalog.ts"
+    "sync-catalog": "tsx --env-file-if-exists=.env scripts/syncStripeCatalog.ts",
+    "orders:export": "tsx --env-file-if-exists=.env scripts/exportOrders.ts",
+    "orders:email": "tsx --env-file-if-exists=.env scripts/orderEmail.ts"
   },
   "engines": {
     "node": "22.x"

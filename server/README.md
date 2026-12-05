@@ -68,8 +68,26 @@ A test checks that the generated file still matches the site catalog.
    4000 0000 0000 0002 for a declined card, and the back arrow to cancel.
 6. The order alert and the confirmation email are printed in the server terminal.
 
-Customer-facing words (Stripe page note, confirmation email) are in
-`src/copy.ts`.
+Customer-facing words (Stripe page note, confirmation email, update emails)
+are in `src/copy.ts`.
+
+## Order tools (for Neema)
+
+The Stripe account is shared with Neema's books; these only touch AWANI
+orders. With a test key they use test orders; real orders need a live key
+and `--live`.
+
+```bash
+npm run orders:export                        # CSV packing list in server/exports/
+npm run orders:export -- --since 2027-01-01
+npm run orders:email -- cs_... --stage production          # shows the email
+npm run orders:email -- cs_... --stage production --send   # sends it
+npm run orders:email -- cs_... --stage shipped --carrier usps --tracking 9400... --send
+```
+
+Carriers: usps, ups, fedex, dhl, canadapost. Each email is noted on the order
+in Stripe and won't send twice unless you add `--again`. `server/exports/`
+holds customer details and is never committed.
 
 ## Safety
 

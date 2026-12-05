@@ -25,6 +25,7 @@ export interface Order {
   /** "awani.earth" for AWANI's own checkouts; other businesses share the Stripe account. */
   source: string;
   paid: boolean;
+  refunded: 'none' | 'partial' | 'full';
   live: boolean;
   createdAt: Date;
   currency: string;
@@ -32,6 +33,8 @@ export interface Order {
   lines: OrderLine[];
   customer: { name: string; email: string; phone: string };
   shipping: { name: string; lines: string[] } | null;
+  /** The shipping address in parts, for the CSV. */
+  address: { street: string; city: string; state: string; postalCode: string; country: string } | null;
 }
 
 export function orderFromSession(session: CheckoutSession): Order {
@@ -66,6 +69,7 @@ export function orderFromSession(session: CheckoutSession): Order {
     paymentIntentId: piObj?.id ?? (typeof pi === 'string' ? pi : null),
     paymentMetadata: (piObj?.metadata as Record<string, string> | undefined) ?? {},
     source: session.metadata?.source ?? '',
+    refunded: refundState(piObj?.latest_charge),
     paid: session.payment_status === 'paid',
     live: session.livemode,
     createdAt: new Date(session.created * 1000),
@@ -78,7 +82,23 @@ export function orderFromSession(session: CheckoutSession): Order {
       phone: session.customer_details?.phone ?? '',
     },
     shipping,
+    address: addr
+      ? {
+          street: [addr.line1, addr.line2].filter(Boolean).join(', '),
+          city: addr.city ?? '',
+          state: addr.state ?? '',
+          postalCode: addr.postal_code ?? '',
+          country: addr.country ?? '',
+        }
+      : null,
   };
+}
+
+function refundState(charge: unknown): Order['refunded'] {
+  if (!charge || typeof charge !== 'object') return 'none';
+  const c = charge as { refunded?: boolean; amount_refunded?: number };
+  if (c.refunded) return 'full';
+  return (c.amount_refunded ?? 0) > 0 ? 'partial' : 'none';
 }
 
 export function money(cents: number, currency = 'usd'): string {

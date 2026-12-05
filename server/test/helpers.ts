@@ -116,6 +116,9 @@ export function fakeStripe(): FakeStripe {
       if (!s) throw Object.assign(new Error('No such checkout.session'), { statusCode: 404 });
       return s;
     },
+    async listCompletedSessions() {
+      return [...fake.sessions.values()].map((s) => ({ id: s.id, metadata: (s.metadata ?? {}) as Record<string, string> }));
+    },
     async markPayment(id, metadata) {
       fake.marks.push({ id, metadata });
       // Stripe keeps the metadata, so the next lookup sees it.
