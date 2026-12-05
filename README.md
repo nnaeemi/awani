@@ -4,7 +4,7 @@ The source for [awani.earth](https://awani.earth): alpaca ponchos, kimonos, pant
 
 ## How it works today
 
-- **Website:** React 18, TypeScript and Vite. The build output is static files, served by Render as a static site.
+- **Website:** React 18, TypeScript and Vite. The build output is static files. awani.earth is served today by Firebase Hosting, from a deploy made on 15 December 2025 that differs from this repo in the landing intro and footer. At launch the site moves to a Render static site built from this repo.
 - **Products:** the catalog lives in [`src/data/catalog.ts`](src/data/catalog.ts). To change a product, price or photo, edit that file and redeploy.
 - **Homepage content:** [`src/data/json/home.json`](src/data/json/home.json). Terms and Privacy come from [`src/data/legalPageContent.ts`](src/data/legalPageContent.ts).
 - **Images and video:** [`public/images/`](public/images/). The landing intro (the opening book) is [`StorybookHero`](src/components/ContentComponents/StorybookHero.tsx); leave its timing, styling and assets as they are.
@@ -35,7 +35,7 @@ The site opens at http://localhost:3000.
 
 ## Deploying
 
-Render builds the site from GitHub with `npm ci --include=dev && npm run build` and publishes `dist/`. [`render.yaml`](render.yaml) records those settings. It is documentation until it is synced as a Render Blueprint.
+On Render the site is built from GitHub with `npm ci --include=dev && npm run build`, which publishes `dist/`. [`render.yaml`](render.yaml) records those settings. It only takes effect once it is synced as a Render Blueprint.
 
 Environment variables are set in the Render dashboard, never committed. `.env*` files are ignored by git.
 

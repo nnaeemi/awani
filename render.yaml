@@ -1,9 +1,9 @@
 # Render configuration for AWANI (https://render.com/docs/blueprint-spec).
 #
-# This records how awani.earth is hosted so the setup lives in the repo.
-# The existing static site was created by hand in the Render dashboard;
-# its settings should match what is below. Phase 7 (launch) decides whether
-# to sync this file as a Render Blueprint.
+# This records how awani.earth will be hosted on Render, so the setup lives
+# in the repo. Today the domain is still served by Firebase Hosting. At
+# launch (Phase 7) the domain moves to this static site, either by syncing
+# this file as a Render Blueprint or by matching these settings by hand.
 #
 # Secrets and URLs are never written here. Keys marked `sync: false` are set
 # in the Render dashboard.
