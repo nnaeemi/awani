@@ -6,7 +6,21 @@ import React, { useState } from 'react';
 import { Button } from '@/components/Button';
 import { cn } from '@/utils';
 import { useFormAnalytics } from '@/hooks/useAnalytics';
-// Firebase imports removed - using direct HTTP calls instead
+
+/** The AWANI server (see server/). */
+const API_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '');
+/** Shown when sending fails, so people can still reach AWANI. */
+const CONTACT_EMAIL = import.meta.env.VITE_CONTACT_EMAIL ?? '';
+
+/** Keeps the spam-catching field off screen and out of reach for people. */
+const honeypotStyle: React.CSSProperties = {
+  position: 'absolute',
+  left: '-10000px',
+  top: 'auto',
+  width: '1px',
+  height: '1px',
+  overflow: 'hidden',
+};
 
 interface ContactFormData {
   name: string;
@@ -39,6 +53,8 @@ export const ContactForm: React.FC<ContactFormProps> = ({
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitError, setSubmitError] = useState<string>('');
+  // Hidden from people; bots that fill every field get caught by the server.
+  const [honeypot, setHoneypot] = useState('');
 
   // Analytics tracking
   const { trackFormStart, trackFormSubmission, trackFieldInteraction } = 
@@ -111,50 +127,35 @@ export const ContactForm: React.FC<ContactFormProps> = ({
     setIsSubmitting(true);
 
     try {
-      // Production mode: Call Firebase HTTP Function
-      const functionUrl = `${import.meta.env.VITE_FIREBASE_FUNCTIONS}/sendContactEmailHttp`;
-      
-      const response = await fetch(functionUrl, {
+      const response = await fetch(`${API_URL}/contact`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(formData),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...formData, website: honeypot }),
       });
-      
+
       if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+        const body = await response.json().catch(() => null);
+        if (response.status === 400 && body?.fields) {
+          setErrors(body.fields as FormErrors);
+          trackFormSubmission(false);
+          return;
+        }
+        throw new Error(response.status === 429 ? 'rate_limited' : `status ${response.status}`);
       }
-      
-      await response.json();
-      
-      // Track successful submission
+
       trackFormSubmission(true);
-      
       if (onSubmit) {
         onSubmit(formData);
       }
-      
       setIsSubmitted(true);
-    } catch {
-      // Form submission error
-      
-      // In production, if there's an error, show fallback success message
-      if (import.meta.env.PROD) {
-        // Production error, showing fallback success message
-        
-        trackFormSubmission(true);
-        
-        if (onSubmit) {
-          onSubmit(formData);
-        }
-        
-        setIsSubmitted(true);
-        return;
-      }
-      
+    } catch (error) {
+      // Never say "sent" when it wasn't.
       trackFormSubmission(false);
-      setSubmitError('Failed to send message. Please try again later.');
+      const lead =
+        error instanceof Error && error.message === 'rate_limited'
+          ? 'You have sent several messages in a short time. Please try again in a little while'
+          : "Your message didn't send. Please try again in a few minutes";
+      setSubmitError(CONTACT_EMAIL ? `${lead}, or write to us at ${CONTACT_EMAIL}.` : `${lead}.`);
     } finally {
       setIsSubmitting(false);
     }
@@ -188,8 +189,21 @@ export const ContactForm: React.FC<ContactFormProps> = ({
 
   return (
     <form id="contact-form" className={cn('contact-form', className)} onSubmit={handleSubmit}>
+      <div style={honeypotStyle} aria-hidden="true">
+        <label htmlFor="website">Leave this empty</label>
+        <input
+          type="text"
+          id="website"
+          name="website"
+          tabIndex={-1}
+          autoComplete="off"
+          value={honeypot}
+          onChange={(e) => setHoneypot(e.target.value)}
+        />
+      </div>
+
       {submitError && (
-        <div className="form-error">
+        <div className="form-error" role="alert">
           <p>{submitError}</p>
         </div>
       )}
