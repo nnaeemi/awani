@@ -27,5 +27,44 @@ services:
       # them (Phase 3).
       - key: VITE_FIREBASE_FUNCTIONS
         sync: false
+      # The AWANI server below, for example https://awani-server.onrender.com
+      # (or https://api.awani.earth once that name is set up).
+      - key: VITE_API_URL
+        sync: false
+      # Optional: the address shown when the contact form can't send.
+      - key: VITE_CONTACT_EMAIL
+        sync: false
 
-  # Phase 2 adds the AWANI server here (Render web service, Starter plan).
+  # The AWANI server: contact form now, Stripe checkout from Phase 3.
+  # Starter plan, because free services sleep when idle and can't send email.
+  - type: web
+    runtime: node
+    name: awani-server
+    plan: starter
+    branch: master
+    rootDir: server
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: ALLOWED_ORIGINS
+        value: https://awani.earth
+      - key: MAIL_MODE
+        value: smtp
+      # Set these in the Render dashboard.
+      - key: CONTACT_TO
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
