@@ -1,23 +1,17 @@
 {
   "name": "awani-website",
   "version": "1.0.0",
-  "description": "Modern React TypeScript website with Firebase integration",
+  "description": "AWANI website (awani.earth): alpaca clothing, made to order",
   "private": true,
   "scripts": {
     "dev": "vite",
-    "clean": "rm -rf dist public/dist node_modules/.vite && echo '🧹 Cleaned all build artifacts and caches'",
-    "build": "npx vite build && node scripts/generateStaticPages.js",
-    "deploy": "npx vite build && node scripts/generateStaticPages.js && cd dist && firebase deploy --only hosting && cd ..",
-    "emulator": "firebase emulators:start",
-    "emulator:kill": "pkill -f firebase",
+    "clean": "rm -rf dist node_modules/.vite",
+    "build": "vite build && node scripts/generateStaticPages.js",
     "preview": "vite preview",
-    "lint": "npx eslint . --max-warnings 0",
-    "lint:fix": "npx eslint . --fix",
+    "lint": "eslint . --max-warnings 0",
+    "lint:fix": "eslint . --fix",
     "type-check": "tsc --noEmit",
     "test:rules": "firebase emulators:exec --only firestore,storage --project demo-awani \"vitest run --config tests/rules/vitest.config.ts\"",
-    "firebase:serve": "firebase serve",
-    "firebase:deploy": "firebase deploy",
-    "functions:serve": "cd functions && npm run serve",
     "functions:build": "cd functions && npm run build"
   },
   "dependencies": {

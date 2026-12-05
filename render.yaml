@@ -1,0 +1,31 @@
+# Render configuration for AWANI (https://render.com/docs/blueprint-spec).
+#
+# This records how awani.earth is hosted so the setup lives in the repo.
+# The existing static site was created by hand in the Render dashboard;
+# its settings should match what is below. Phase 7 (launch) decides whether
+# to sync this file as a Render Blueprint.
+#
+# Secrets and URLs are never written here. Keys marked `sync: false` are set
+# in the Render dashboard.
+
+services:
+  # The website: React + Vite, built to static files and served from Render's CDN.
+  - type: web
+    runtime: static
+    name: awani
+    branch: master
+    buildCommand: npm ci --include=dev && npm run build
+    staticPublishPath: dist
+    routes:
+      # Single-page app: any path that isn't a file is handled by index.html.
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      # Base URL for checkout and the contact form. Points at the current
+      # Firebase Cloud Functions until the AWANI server on Render replaces
+      # them (Phase 3).
+      - key: VITE_FIREBASE_FUNCTIONS
+        sync: false
+
+  # Phase 2 adds the AWANI server here (Render web service, Starter plan).
