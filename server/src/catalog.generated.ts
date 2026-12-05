@@ -30,7 +30,7 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     "currency": "usd",
     "image": "/images/poncho1.jpg",
     "prices": {
-      "test": null,
+      "test": "price_1UjSUh01XdLofTqI2vGMx2Mz",
       "live": null
     }
   },
@@ -46,7 +46,7 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     "currency": "usd",
     "image": "/images/poncho2.jpg",
     "prices": {
-      "test": null,
+      "test": "price_1UjSUi01XdLofTqI1BQu56if",
       "live": null
     }
   },
@@ -62,7 +62,7 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     "currency": "usd",
     "image": "/images/poncho3.jpg",
     "prices": {
-      "test": null,
+      "test": "price_1UjSUj01XdLofTqIaojZZEcQ",
       "live": null
     }
   },
@@ -78,7 +78,7 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     "currency": "usd",
     "image": "/images/poncho4.jpg",
     "prices": {
-      "test": null,
+      "test": "price_1UjSUk01XdLofTqI4oU0CEoN",
       "live": null
     }
   },
@@ -94,7 +94,7 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     "currency": "usd",
     "image": "/images/kimono1.jpg",
     "prices": {
-      "test": null,
+      "test": "price_1UjSUl01XdLofTqIgaIEshH9",
       "live": null
     }
   },
@@ -110,7 +110,7 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     "currency": "usd",
     "image": "/images/kimono2.jpg",
     "prices": {
-      "test": null,
+      "test": "price_1UjSUm01XdLofTqIpXNXkOv0",
       "live": null
     }
   },
@@ -126,7 +126,7 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     "currency": "usd",
     "image": "/images/kimono3.jpg",
     "prices": {
-      "test": null,
+      "test": "price_1UjSUo01XdLofTqIl2YR1rIk",
       "live": null
     }
   },
@@ -142,7 +142,7 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     "currency": "usd",
     "image": "/images/kimono4.jpg",
     "prices": {
-      "test": null,
+      "test": "price_1UjSUp01XdLofTqIzcEiQwdS",
       "live": null
     }
   },
@@ -158,7 +158,7 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     "currency": "usd",
     "image": "/images/pants1.jpg",
     "prices": {
-      "test": null,
+      "test": "price_1UjSUq01XdLofTqIdJNGoKvb",
       "live": null
     }
   },
@@ -174,7 +174,7 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     "currency": "usd",
     "image": "/images/pants2.jpg",
     "prices": {
-      "test": null,
+      "test": "price_1UjSUr01XdLofTqIYt40Rw0p",
       "live": null
     }
   },
@@ -190,7 +190,7 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     "currency": "usd",
     "image": "/images/pants3.jpg",
     "prices": {
-      "test": null,
+      "test": "price_1UjSUs01XdLofTqIM19nLP8K",
       "live": null
     }
   },
@@ -206,7 +206,7 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     "currency": "usd",
     "image": "/images/pants4.jpg",
     "prices": {
-      "test": null,
+      "test": "price_1UjSUt01XdLofTqIIJk6Q1HQ",
       "live": null
     }
   },
@@ -222,7 +222,7 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     "currency": "usd",
     "image": "/images/leather-front.jpg",
     "prices": {
-      "test": null,
+      "test": "price_1UjSUu01XdLofTqIB3JvEXk4",
       "live": null
     }
   },
@@ -238,7 +238,7 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     "currency": "usd",
     "image": "/images/leather-front2.jpg",
     "prices": {
-      "test": null,
+      "test": "price_1UjSUv01XdLofTqIQzqwPh4g",
       "live": null
     }
   },
@@ -254,7 +254,7 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     "currency": "usd",
     "image": "/images/leather-front-brown.jpg",
     "prices": {
-      "test": null,
+      "test": "price_1UjSUw01XdLofTqIKkr9BldX",
       "live": null
     }
   },
@@ -270,7 +270,7 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     "currency": "usd",
     "image": "/images/leather-back-brown.jpg",
     "prices": {
-      "test": null,
+      "test": "price_1UjSUx01XdLofTqIqpR3qt5d",
       "live": null
     }
   }

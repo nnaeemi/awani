@@ -23,7 +23,8 @@ import { CATALOG_ITEMS, type CatalogItem, type StripeMode } from '../src/catalog
 const args = new Set(process.argv.slice(2));
 const apply = args.has('--apply');
 const localOnly = args.has('--local');
-const siteUrl = (process.env.SITE_URL || 'https://awani.earth').replace(/\/$/, '');
+// Product images must be public for Stripe, so this is never the local SITE_URL.
+const siteUrl = (process.env.CATALOG_IMAGE_SITE || 'https://awani.earth').replace(/\/$/, '');
 const OUT = fileURLToPath(new URL('../src/catalog.generated.ts', import.meta.url));
 
 /** The catalog as the server needs it, keeping any Price IDs already known. */
