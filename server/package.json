@@ -1,0 +1,31 @@
+{
+  "name": "awani-server",
+  "version": "1.0.0",
+  "description": "AWANI server on Render: contact form now, Stripe checkout in Phase 3",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=.env src/index.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/index.js",
+    "type-check": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "engines": {
+    "node": "22.x"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.2.1",
+    "nodemailer": "^7.0.10"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.3",
+    "@types/node": "^22.10.0",
+    "@types/nodemailer": "^7.0.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.7.2",
+    "vitest": "^3.2.4"
+  }
+}
