@@ -136,7 +136,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({
       }
       
       setIsSubmitted(true);
-    } catch (error: unknown) {
+    } catch {
       // Form submission error
       
       // In production, if there's an error, show fallback success message

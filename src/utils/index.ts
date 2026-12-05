@@ -173,7 +173,7 @@ export const storage = {
   set: <T>(key: string, value: T): void => {
     try {
       localStorage.setItem(key, JSON.stringify(value));
-    } catch (error) {
+    } catch {
       // Error saving to localStorage
     }
   },
@@ -181,7 +181,7 @@ export const storage = {
   remove: (key: string): void => {
     try {
       localStorage.removeItem(key);
-    } catch (error) {
+    } catch {
       // Error removing from localStorage
     }
   },
@@ -189,7 +189,7 @@ export const storage = {
   clear: (): void => {
     try {
       localStorage.clear();
-    } catch (error) {
+    } catch {
       // Error clearing localStorage
     }
   },
@@ -209,7 +209,7 @@ export const sessionStorageUtils = {
   set: <T>(key: string, value: T): void => {
     try {
       window.sessionStorage.setItem(key, JSON.stringify(value));
-    } catch (error) {
+    } catch {
       // Error saving to sessionStorage
     }
   },
@@ -217,7 +217,7 @@ export const sessionStorageUtils = {
   remove: (key: string): void => {
     try {
       window.sessionStorage.removeItem(key);
-    } catch (error) {
+    } catch {
       // Error removing from sessionStorage
     }
   },
@@ -225,7 +225,7 @@ export const sessionStorageUtils = {
   clear: (): void => {
     try {
       window.sessionStorage.clear();
-    } catch (error) {
+    } catch {
       // Error clearing sessionStorage
     }
   },
