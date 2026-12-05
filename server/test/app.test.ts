@@ -1,52 +1,8 @@
-import type { AddressInfo } from 'node:net';
-import type { Server } from 'node:http';
-import { afterEach, describe, expect, it } from 'vitest';
-import { createApp } from '../src/app.js';
-import { loadConfig, type Config } from '../src/config.js';
-import type { MailMessage, Mailer } from '../src/mailer.js';
+import { describe, expect, it } from 'vitest';
+import type { Mailer } from '../src/mailer.js';
+import { config, SITE, start } from './helpers.js';
 
-const SITE = 'http://localhost:3000';
 const good = { name: 'Ana Quispe', email: 'ana@example.com', message: 'Hello, is the kimono lined?' };
-
-const servers: Server[] = [];
-afterEach(() => {
-  for (const s of servers.splice(0)) s.close();
-});
-
-function config(overrides: Record<string, string> = {}): Config {
-  const r = loadConfig({
-    NODE_ENV: 'test',
-    ALLOWED_ORIGINS: SITE,
-    CONTACT_TO: 'inbox@example.com',
-    MAIL_FROM: 'AWANI <hello@example.com>',
-    ...overrides,
-  });
-  if (!r.ok) throw new Error(r.problems.join('\n'));
-  return r.config;
-}
-
-async function start(opts: { mailer?: Mailer; max?: number; cfg?: Config } = {}) {
-  const sent: MailMessage[] = [];
-  const events: string[] = [];
-  const mailer: Mailer = opts.mailer ?? { send: async (m) => void sent.push(m) };
-  const app = createApp({
-    config: opts.cfg ?? config(),
-    mailer,
-    log: (e) => void events.push(e),
-    contactLimit: { max: opts.max ?? 100, windowMs: 60_000 },
-  });
-  const server = app.listen(0);
-  servers.push(server);
-  await new Promise((r) => server.once('listening', r));
-  const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-  const post = (body: unknown, headers: Record<string, string> = {}) =>
-    fetch(`${base}/contact`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Origin: SITE, ...headers },
-      body: typeof body === 'string' ? body : JSON.stringify(body),
-    });
-  return { base, post, sent, events };
-}
 
 describe('server', () => {
   it('answers the health check', async () => {

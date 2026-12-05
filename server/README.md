@@ -1,7 +1,8 @@
 # AWANI server
 
-A small Node server that will run on Render as `awani-server`. Today it
-handles the contact form. Phase 3 adds Stripe checkout.
+A small Node server that will run on Render as `awani-server`. It handles
+the contact form and Stripe checkout. Stripe is the order record; there is no
+database.
 
 ## Run it locally
 
@@ -36,6 +37,39 @@ In production it also refuses print-only email and non-https sites.
 | ------ | ---------- | ------------------------------------------------------------ |
 | GET    | `/health`  | Render's health check. Returns `{"ok":true}`.                |
 | POST   | `/contact` | Contact form. JSON `{name, email, message}`. 5 per 15 min per visitor. |
+| POST   | `/checkout` | Starts Stripe Checkout. JSON `{items: [{sku, size, quantity}]}`; prices come from the catalog. Returns `{url}`. |
+| GET    | `/checkout/session/:id` | Thank-you page summary: paid, total, item names. No personal details. |
+| POST   | `/stripe/webhook` | Stripe's payment notifications (signature checked). Sends the order alert and the customer confirmation, once. |
+
+## Stripe catalog
+
+`src/data/catalog.ts` (in the site) is the single source of truth. After
+changing it, or the first time with a new Stripe account:
+
+```bash
+npm run sync-catalog              # lists what would change
+npm run sync-catalog -- --apply   # makes the changes in Stripe
+```
+
+This creates one Stripe Product per garment option (ID = SKU in lowercase)
+with one Price, and writes the Price IDs into `src/catalog.generated.ts`
+(test and live kept apart; commit that file). Live keys also need `--live`.
+A test checks that the generated file still matches the site catalog.
+
+## Full test payment on your Mac
+
+1. Put your Stripe **test** secret key in `server/.env` (`STRIPE_SECRET_KEY=sk_test_...`).
+2. `npm run sync-catalog -- --apply`
+3. Install the Stripe CLI (`brew install stripe/stripe-cli/stripe`), run
+   `stripe login`, then `stripe listen --forward-to localhost:8790/stripe/webhook`
+   and copy the `whsec_...` it prints into `STRIPE_WEBHOOK_SECRET`.
+4. `npm run dev` here, and the site with `VITE_API_URL=http://localhost:8790`.
+5. Check out with card 4242 4242 4242 4242 (any future date, any CVC). Try
+   4000 0000 0000 0002 for a declined card, and the back arrow to cancel.
+6. The order alert and the confirmation email are printed in the server terminal.
+
+Customer-facing words (Stripe page note, confirmation email) are in
+`src/copy.ts`.
 
 ## Safety
 

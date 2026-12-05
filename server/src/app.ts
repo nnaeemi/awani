@@ -1,15 +1,22 @@
-// The AWANI server's routes. Phase 2: a health check and the contact form.
-// Phase 3 adds Stripe checkout here.
+// The AWANI server's routes: a health check, the contact form, Stripe
+// checkout, the thank-you page summary and Stripe's payment notifications.
 
 import express, { type ErrorRequestHandler, type RequestHandler } from 'express';
 import { rateLimit } from 'express-rate-limit';
+import { CATALOG_ITEMS, type CatalogItem } from './catalog.generated.js';
+import { checkBag, checkoutParams } from './checkout.js';
 import type { Config } from './config.js';
 import { checkContact, contactEmail } from './contact.js';
 import type { Mailer } from './mailer.js';
+import { confirmationEmail, orderAlertEmail, orderFromSession } from './orders.js';
+import type { Payments } from './payments.js';
 
 export interface AppOptions {
   config: Config;
   mailer: Mailer;
+  payments: Payments;
+  /** Defaults to the generated catalog. */
+  catalog?: CatalogItem[];
   log?: (event: string, details?: Record<string, unknown>) => void;
   /** Contact messages allowed per visitor per window. */
   contactLimit?: { max: number; windowMs: number };
@@ -19,7 +26,10 @@ const defaultLog: NonNullable<AppOptions['log']> = (event, details) => {
   console.log(JSON.stringify({ time: new Date().toISOString(), event, ...details }));
 };
 
-export function createApp({ config, mailer, log = defaultLog, contactLimit }: AppOptions) {
+const SESSION_ID = /^cs_(test|live)_[A-Za-z0-9]{10,200}$/;
+const PAID_EVENTS = new Set(['checkout.session.completed', 'checkout.session.async_payment_succeeded']);
+
+export function createApp({ config, mailer, payments, catalog = CATALOG_ITEMS, log = defaultLog, contactLimit }: AppOptions) {
   const app = express();
   app.disable('x-powered-by');
   // Render puts one proxy in front of the server. Trusting exactly one hop
@@ -28,6 +38,70 @@ export function createApp({ config, mailer, log = defaultLog, contactLimit }: Ap
 
   app.use(securityHeaders(config.production));
   app.use(cors(config.allowedOrigins));
+
+  // Stripe's payment notifications. Needs the raw body to check the
+  // signature, so it comes before the JSON parser.
+  app.post('/stripe/webhook', express.raw({ type: 'application/json', limit: '1mb' }), async (req, res) => {
+    const signature = req.get('stripe-signature');
+    if (!signature || !Buffer.isBuffer(req.body)) {
+      res.status(400).json({ error: 'missing_signature' });
+      return;
+    }
+    let event;
+    try {
+      event = payments.verifyWebhook(req.body, signature);
+    } catch {
+      log('webhook_bad_signature');
+      res.status(400).json({ error: 'bad_signature' });
+      return;
+    }
+    if (!PAID_EVENTS.has(event.type)) {
+      res.json({ received: true });
+      return;
+    }
+    const sessionId = (event.data.object as { id?: string }).id ?? '';
+    try {
+      await handlePaidSession(sessionId);
+      res.json({ received: true });
+    } catch (error) {
+      // Stripe retries failed notifications for up to three days.
+      log('order_processing_failed', { sessionId, reason: error instanceof Error ? error.message : String(error) });
+      res.status(500).json({ error: 'processing_failed' });
+    }
+  });
+
+  async function handlePaidSession(sessionId: string) {
+    const order = orderFromSession(await payments.getCheckoutSession(sessionId));
+    if (!order.paid) {
+      // Delayed payment methods report again when the money arrives.
+      log('order_not_paid_yet', { sessionId });
+      return;
+    }
+    const pieces = order.lines.reduce((n, l) => n + l.quantity, 0);
+    log('order_paid', { sessionId, total: order.total, pieces });
+    // Remember each sent email on the Stripe payment, so a repeated
+    // notification never emails anyone twice.
+    const sent = { ...order.paymentMetadata };
+    const markSent = async (key: string) => {
+      sent[key] = 'sent';
+      if (order.paymentIntentId) await payments.markPayment(order.paymentIntentId, { [key]: 'sent' });
+    };
+    if (sent.awani_order_alert !== 'sent') {
+      await mailer.send(orderAlertEmail(order, config.ordersTo, config.mailFrom));
+      await markSent('awani_order_alert');
+      log('order_alert_sent', { sessionId });
+    }
+    if (sent.awani_confirmation !== 'sent') {
+      if (order.customer.email) {
+        await mailer.send(confirmationEmail(order, config.mailFrom, config.contactTo));
+        await markSent('awani_confirmation');
+        log('order_confirmation_sent', { sessionId });
+      } else {
+        log('order_without_email', { sessionId });
+      }
+    }
+  }
+
   app.use(express.json({ limit: '16kb', type: 'application/json' }));
 
   app.get('/health', (_req, res) => {
@@ -68,6 +142,64 @@ export function createApp({ config, mailer, log = defaultLog, contactLimit }: Ap
       // Log the reason, never the visitor's message or address.
       log('contact_send_failed', { reason: error instanceof Error ? error.message : String(error) });
       res.status(502).json({ error: 'send_failed' });
+    }
+  });
+
+  const checkoutLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 30,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    handler: (_req, res) => {
+      res.status(429).json({ error: 'too_many_requests' });
+    },
+  });
+
+  app.post('/checkout', checkoutLimiter, async (req, res) => {
+    if (!req.is('application/json')) {
+      res.status(415).json({ error: 'unsupported_media_type' });
+      return;
+    }
+    const check = checkBag(req.body, catalog, config.stripe.mode);
+    if (check.kind === 'invalid') {
+      res.status(400).json({ error: 'invalid', message: check.message });
+      return;
+    }
+    if (check.kind === 'not_ready') {
+      log('checkout_not_ready', { mode: config.stripe.mode, skus: check.skus });
+      res.status(503).json({ error: 'checkout_not_ready' });
+      return;
+    }
+    try {
+      const session = await payments.createCheckoutSession(checkoutParams(check.lines, config.siteUrl));
+      if (!session.url) throw new Error('Stripe returned no checkout address');
+      log('checkout_started', { sessionId: session.id, pieces: check.lines.reduce((n, l) => n + l.quantity, 0) });
+      res.json({ url: session.url });
+    } catch (error) {
+      log('checkout_failed', { reason: error instanceof Error ? error.message : String(error) });
+      res.status(502).json({ error: 'checkout_failed' });
+    }
+  });
+
+  // What the thank-you page shows: no address, email or phone.
+  app.get('/checkout/session/:id', checkoutLimiter, async (req, res) => {
+    const id = String(req.params.id);
+    if (!SESSION_ID.test(id)) {
+      res.status(400).json({ error: 'bad_session_id' });
+      return;
+    }
+    try {
+      const order = orderFromSession(await payments.getCheckoutSession(id));
+      res.json({
+        paid: order.paid,
+        total: order.total,
+        currency: order.currency,
+        items: order.lines.map((l) => ({ name: l.name, size: l.size, quantity: l.quantity, amount: l.amount })),
+      });
+    } catch (error) {
+      const missing = (error as { code?: string; statusCode?: number })?.statusCode === 404;
+      if (!missing) log('session_lookup_failed', { reason: error instanceof Error ? error.message : String(error) });
+      res.status(missing ? 404 : 502).json({ error: missing ? 'not_found' : 'lookup_failed' });
     }
   });
 
