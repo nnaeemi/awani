@@ -27,6 +27,7 @@ export interface Order {
   paid: boolean;
   refunded: 'none' | 'partial' | 'full';
   live: boolean;
+  /** When the payment went through (when checkout opened, if Stripe has no charge yet). */
   createdAt: Date;
   currency: string;
   total: number;
@@ -72,7 +73,7 @@ export function orderFromSession(session: CheckoutSession): Order {
     refunded: refundState(piObj?.latest_charge),
     paid: session.payment_status === 'paid',
     live: session.livemode,
-    createdAt: new Date(session.created * 1000),
+    createdAt: new Date(chargeTime(piObj?.latest_charge) ?? session.created * 1000),
     currency: session.currency ?? 'usd',
     total: session.amount_total ?? lines.reduce((n, l) => n + l.amount, 0),
     lines,
@@ -92,6 +93,11 @@ export function orderFromSession(session: CheckoutSession): Order {
         }
       : null,
   };
+}
+
+function chargeTime(charge: unknown): number | null {
+  const created = charge && typeof charge === 'object' ? (charge as { created?: unknown }).created : undefined;
+  return typeof created === 'number' ? created * 1000 : null;
 }
 
 function refundState(charge: unknown): Order['refunded'] {

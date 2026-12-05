@@ -16,6 +16,14 @@ describe('orders from Stripe', () => {
     expect(order.paymentIntentId).toBe('pi_test_1');
   });
 
+  it('dates the order when it was paid, not when checkout opened', () => {
+    expect(order.createdAt.getTime()).toBe(1_780_000_000_000);
+    const paid = orderFromSession(
+      paidSession({ payment_intent: { id: 'pi_1', metadata: {}, latest_charge: { created: 1_780_000_600 } } } as never),
+    );
+    expect(paid.createdAt.getTime()).toBe(1_780_000_600_000);
+  });
+
   it('formats money simply', () => {
     expect(money(32400)).toBe('$324');
     expect(money(1999)).toBe('$19.99');
