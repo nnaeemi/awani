@@ -1,115 +1,23 @@
-// =============================================================================
-// FIRESTORE SECURITY RULES FOR TENANT DATABASES
-// =============================================================================
-// Deploy these rules to EACH tenant's Firebase project (Alex Finger, Awani)
-// 
-// NOTE: Authentication is handled by the admin console Firebase project.
-// These rules allow public access since the admin console itself enforces authentication.
-// Security is maintained at the admin console level, not at the tenant Firestore level.
+// Firestore security rules for AWANI (project awani-e8e87).
+//
+// The browser may only read active products. Everything else (orders,
+// payments, subscribers, admin data) is server-only: Cloud Functions and
+// scripts use the Admin SDK, which bypasses these rules.
+//
+// Tests: tests/rules/firestore.rules.test.ts (npm run test:rules)
 
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    
-    // =========================================================================
-    // ADMIN PROFILES - User settings and availability
-    // =========================================================================
-    match /adminProfiles/{profileId} {
-      // Public read access - allows website frontend to read availability
-      allow read: if true;
-      
-      // Public write access - admin console handles authentication
-      allow create, update, delete: if true;
-    }
-    
-    // =========================================================================
-    // GOOGLE CALENDAR TOKENS - OAuth tokens for calendar integration
-    // =========================================================================
-    match /googleCalendarTokens/{userId} {
-      // Public read/write - admin console handles authentication
-      allow read, write: if true;
-    }
-    
-    // =========================================================================
-    // AVAILABILITY BLOCKS - Visual availability indicators for calendar
-    // =========================================================================
-    match /availabilityBlocks/{blockId} {
-      // Public read/write - admin console handles authentication
-      allow read, write: if true;
-    }
-    
-    // =========================================================================
-    // SCHEDULED CALLS - Booking and scheduling
-    // =========================================================================
-    match /scheduledCalls/{callId} {
-      // Public read access - allows website frontend to check availability
-      allow read: if true;
-      
-      // Public write access - admin console handles authentication
-      allow create, update, delete: if true;
-    }
-    
-    // =========================================================================
-    // PAGE CONTENT - CMS content storage
-    // =========================================================================
-    match /pages/{pageId} {
-      // Public read access - allows website to display content
-      allow read: if true;
-      
-      // Public write access - admin console handles authentication
-      allow write: if true;
-    }
-    
-    // =========================================================================
-    // PUBLISHED PAGES - Live content
-    // =========================================================================
-    match /publishedPages/{pageId} {
-      // Public read access
-      allow read: if true;
-      
-      // Public write access - admin console handles authentication
-      allow write: if true;
-    }
-    
-    // =========================================================================
-    // VERSION HISTORY - Page versions and deltas
-    // =========================================================================
-    match /pageVersions/{versionId} {
-      // Public read/write - admin console handles authentication
-      allow read, write: if true;
-    }
-    
-    // =========================================================================
-    // NEWSLETTER SUBSCRIPTIONS - Newsletter subscriber management
-    // =========================================================================
-    match /newsletterSubscriptions/{emailId} {
-      // Public read/write - admin console handles authentication
-      allow read, write: if true;
-    }
-    
-    // =========================================================================
-    // PRODUCTS - Product catalog from Firestore
-    // =========================================================================
+
+    // Public catalog. Reads only, and only for active products. List queries
+    // must filter on isActive == true or Firestore rejects them.
     match /products/{productId} {
-      // Public read access - allows website frontend to display products
-      allow read: if true;
-      
-      // Public write access - for migration script (temporary)
-      // TODO: Restrict writes to authenticated admin users after migration
-      allow write: if true;
+      allow get, list: if resource.data.isActive == true;
+      allow write: if false;
     }
-    
-    // =========================================================================
-    // ORDERS - Order management
-    // =========================================================================
-    match /orders/{orderId} {
-      // Public read/write - admin console handles authentication
-      allow read, write: if true;
-    }
-    
-    // =========================================================================
-    // DEFAULT - Deny all other access
-    // =========================================================================
+
+    // Everything else is closed to the browser.
     match /{document=**} {
       allow read, write: if false;
     }

@@ -1,105 +1,30 @@
-rules_version = '2';
+// Cloud Storage security rules for AWANI (project awani-e8e87).
+//
+// Published page content and images are public to read. Nobody can write
+// from the browser. Uploads happen from scripts or Cloud Functions using the
+// Admin SDK, which bypasses these rules.
+//
+// Tests: tests/rules/storage.rules.test.ts (npm run test:rules)
 
+rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
-    // =========================================================================
-    // NEW PATH STRUCTURE (content/...)
-    // =========================================================================
-    // NOTE: Admin console authenticates through a separate Firebase project,
-    // so we cannot use request.auth for admin validation here.
-    // Security is enforced at the application level through allowed emails.
-    
-    // Public read access for published content (so website visitors can view pages)
-    // Public write to allow admin console to publish
+
+    // Live page content (home, terms, privacy).
     match /content/published/{allPaths=**} {
       allow read: if true;
-      allow write: if true;
+      allow write: if false;
     }
 
-    // Admin console draft pages - allow read/write for admin operations
-    // Security enforced by admin console allowed emails list
-    match /content/pages/{allPaths=**} {
-      allow read, write: if true;
+    // Public images.
+    match /images/{allPaths=**} {
+      allow read: if true;
+      allow write: if false;
     }
 
-    // Backup storage for admin console
-    match /content/backups/{allPaths=**} {
-      allow read, write: if true;
+    // Everything else is closed to the browser.
+    match /{allPaths=**} {
+      allow read, write: if false;
     }
-    
-    // =========================================================================
-    // IMAGE UPLOADS - Admin console image uploads
-    // =========================================================================
-    // Allow admin console to upload images for component editors
-    // Security is enforced at the application level through allowed emails
-    // This rule must come before any catch-all rules
-    match /images/{imagePath=**} {
-      allow read, write: if true; // Public access - admin console handles authentication
-    }
-    
-    // =========================================================================
-    // NEWSLETTERS - Admin console newsletter editor
-    // =========================================================================
-    // Allow admin console to read/write newsletter HTML files
-    // Security is enforced at the application level through allowed emails
-    // This rule must come before any catch-all rules
-    match /newsletters/{newsletterPath=**} {
-      allow read, write: if true; // Public access - admin console handles authentication
-    }
-    
-    // ===== HELPER FUNCTIONS =====
-    function isAuthenticated() {
-      return request.auth != null;
-    }
-    
-    function isAdmin() {
-      // Check if authenticated user's email is in the allowed admin list
-      // These emails should match the allowedEmails in your tenant configuration
-      return isAuthenticated() && 
-        (request.auth.token.email == 'chillegass1@gmail.com' ||
-         request.auth.token.email == 'christina@awani.earth');
-    }
-    
-    function isOwner(userId) {
-      return isAuthenticated() && request.auth.uid == userId;
-    }
-    
-    // ===== EMAIL TEMPLATES =====
-    // Email templates need to be publicly readable for Firebase Functions
-    match /email-templates/{allPaths=**} {
-      allow read: if true; // Public read for newsletter functions
-      allow write: if isAdmin(); // Only admins can upload/update templates
-    }
-    
-    match /newsletter-templates/{allPaths=**} {
-      allow read: if true; // Public read for newsletter functions
-      allow write: if isAdmin(); // Only admins can upload/update templates
-    }
-    
-    // ===== LEGACY PATH STRUCTURE =====
-    // Legacy path structure (kept for backward compatibility)
-    match /clients/{clientId}/published/{allPaths=**} {
-      allow read: if true; // Public read for website visitors
-      allow write: if isAdmin(); // Only admins can publish content
-    }
-    
-    match /clients/{clientId}/pages/{allPaths=**} {
-      allow read, write: if isAdmin();
-    }
-    
-    match /clients/{clientId}/versions/{allPaths=**} {
-      allow read, write: if isAdmin();
-    }
-    
-    // ===== USER-SPECIFIC CONTENT =====
-    // Users can only access their own uploaded files
-    match /users/{userId}/{allPaths=**} {
-      allow read, write: if isOwner(userId);
-      allow read: if isAdmin(); // Admins can read user files
-    }
-    
-    // ===== EXPLICIT DENY FOR SPECIFIC PATHS =====
-    // Deny access to any other paths not explicitly allowed above
-    // Note: We don't use a catch-all rule as it would override our specific rules
   }
 }
