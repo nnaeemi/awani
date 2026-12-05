@@ -1,46 +1,4 @@
 {
-  "hosting": {
-    "public": "dist",
-    "ignore": [
-      "firebase.json",
-      "**/.*",
-      "**/node_modules/**"
-    ],
-    "rewrites": [
-      {
-        "source": "/about/**",
-        "destination": "/index.html"
-      },
-      {
-        "source": "/services/**",
-        "destination": "/index.html"
-      },
-      {
-        "source": "/contact/**",
-        "destination": "/index.html"
-      },
-      {
-        "source": "/payment/**",
-        "destination": "/index.html"
-      },
-      {
-        "source": "/terms/**",
-        "destination": "/index.html"
-      },
-      {
-        "source": "/privacy/**",
-        "destination": "/index.html"
-      },
-      {
-        "source": "/",
-        "destination": "/index.html"
-      },
-      {
-        "source": "**",
-        "function": "handle404"
-      }
-    ]
-  },
   "functions": [
     {
       "source": "functions",
@@ -63,21 +21,11 @@
   "storage": {
     "rules": "storage.rules"
   },
-  "database": {
-    "rules": "database.rules.json"
-  },
   "emulators": {
-    "auth": {
-      "port": 9099
-    },
     "firestore": {
       "port": 8080
     },
-    "database": {
-      "port": 9000
-    },
     "storage": {
-      "bucket": "awani",
       "port": 9199
     },
     "functions": {
