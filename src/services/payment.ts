@@ -1,54 +1,48 @@
 // =============================================================================
 // PAYMENT SERVICE
 // =============================================================================
-// Starts a Stripe Checkout session for the shopping bag.
-// Phase 3 replaces this with a call to the AWANI server on Render, which
-// prices the bag from the catalog instead of trusting the browser.
+// Starts Stripe Checkout through the AWANI server (server/ folder). The bag
+// sends only which piece, size and quantity; the server sets every price.
 
-import type { PaymentConfig } from '@/types';
+import type { ShoppingBagItem } from '@/types/shoppingBag';
 
-export interface CreateCheckoutSessionRequest {
-  paymentConfig: PaymentConfig;
-  customerEmail?: string;
-  customerName?: string;
-  successUrl: string;
-  cancelUrl: string;
+const API_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '');
+
+export interface CheckoutSummary {
+  paid: boolean;
+  total: number; // US cents
+  currency: string;
+  items: { name: string; size: string; quantity: number; amount: number }[];
 }
 
-export interface CreateCheckoutSessionResponse {
-  sessionId: string;
-  url: string;
-  paymentConfig: PaymentConfig;
-  isRecurring: boolean;
-}
+/** A problem the customer can act on, with words safe to show them. */
+export class CheckoutError extends Error {}
 
-class PaymentService {
-  private baseUrl = import.meta.env.VITE_FIREBASE_FUNCTIONS ?? '';
-
-  /**
-   * Create a Stripe checkout session
-   */
-  async createCheckoutSession(request: CreateCheckoutSessionRequest): Promise<CreateCheckoutSessionResponse> {
-    try {
-      const response = await fetch(`${this.baseUrl}/createCheckoutSession`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(request),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.text();
-        throw new Error(`HTTP ${response.status}: ${errorData}`);
-      }
-
-      return await response.json();
-    } catch (error) {
-      throw new Error(error instanceof Error ? error.message : 'Failed to create checkout session');
-    }
+export async function startCheckout(items: ShoppingBagItem[]): Promise<string> {
+  if (items.some((item) => !item.sku)) {
+    throw new CheckoutError('One of the pieces in your bag needs to be added again. Please remove it and add it again.');
   }
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}/checkout`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        items: items.map((item) => ({ sku: item.sku, size: item.size, quantity: item.quantity })),
+      }),
+    });
+  } catch {
+    throw new CheckoutError("We couldn't reach checkout. Please check your connection and try again.");
+  }
+  const body = (await response.json().catch(() => null)) as { url?: string; message?: string } | null;
+  if (response.ok && body?.url) return body.url;
+  if (response.status === 400 && body?.message) throw new CheckoutError(body.message);
+  if (response.status === 429) throw new CheckoutError('Too many tries in a short time. Please wait a few minutes and try again.');
+  throw new CheckoutError("Checkout isn't available right now. Please try again in a few minutes.");
 }
 
-export const paymentService = new PaymentService();
-export default paymentService;
+export async function getCheckoutSummary(sessionId: string): Promise<CheckoutSummary> {
+  const response = await fetch(`${API_URL}/checkout/session/${encodeURIComponent(sessionId)}`);
+  if (!response.ok) throw new Error(`status ${response.status}`);
+  return (await response.json()) as CheckoutSummary;
+}

@@ -6,7 +6,7 @@ import React, { useState } from 'react';
 import { X, Plus, Minus, Trash2, ShoppingBag } from 'lucide-react';
 import { useShoppingBag } from '@/contexts/ShoppingBagContext';
 import { Button } from '@/components/Button';
-import { paymentService } from '@/services/payment';
+import { CheckoutError, startCheckout } from '@/services/payment';
 import { useToast } from '@/contexts/ToastContext';
 import './ShoppingBagModal.scss';
 
@@ -26,49 +26,11 @@ export const ShoppingBagModal: React.FC = () => {
     setIsCheckingOut(true);
 
     try {
-      // Create checkout session with all items
-      // Items are stored in metadata for order tracking
-      // Note: For better Stripe reporting, consider updating backend to support multiple line_items
-      const response = await paymentService.createCheckoutSession({
-        paymentConfig: {
-          type: 'one-time',
-          category: 'professional-services',
-          amount: bag.totalAmount,
-          currency: 'usd',
-          name: 'Awani Shopping Bag',
-          description: `${bag.totalItems} item${bag.totalItems !== 1 ? 's' : ''} from Awani Collections`,
-          metadata: {
-            checkoutType: 'shopping-bag',
-            items: JSON.stringify(bag.items.map((item) => ({
-              id: item.id,
-              categoryName: item.categoryName,
-              productName: item.productName,
-              price: item.price,
-              priceDisplay: item.priceDisplay,
-              quantity: item.quantity,
-              size: item.size,
-              image: item.image,
-              description: item.description || '',
-              categoryDescription: item.categoryDescription || '',
-              sku: item.sku || '',
-              addedAt: item.addedAt || Date.now(),
-            }))),
-            totalItems: bag.totalItems.toString(),
-            totalAmount: bag.totalAmount.toString(),
-          },
-        },
-        successUrl: `${window.location.origin}/payment/success?session_id={CHECKOUT_SESSION_ID}`,
-        cancelUrl: `${window.location.origin}?bag=canceled`,
-      });
-
-      // Note: Bag will be cleared after successful payment confirmation
-      // This allows users to return to their bag if checkout is cancelled
-      
-      // Redirect to Stripe Checkout
-      window.location.href = response.url;
+      // The bag is cleared on the thank-you page, so a canceled checkout
+      // comes back to the same bag.
+      window.location.href = await startCheckout(bag.items);
     } catch (error) {
-      // Checkout error
-      toast.error(error instanceof Error ? error.message : 'Failed to initiate checkout');
+      toast.error(error instanceof CheckoutError ? error.message : "Checkout isn't available right now. Please try again in a few minutes.");
       setIsCheckingOut(false);
     }
   };

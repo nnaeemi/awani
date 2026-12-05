@@ -22,11 +22,6 @@ services:
         source: /*
         destination: /index.html
     envVars:
-      # Base URL for checkout and the contact form. Points at the current
-      # Firebase Cloud Functions until the AWANI server on Render replaces
-      # them (Phase 3).
-      - key: VITE_FIREBASE_FUNCTIONS
-        sync: false
       # The AWANI server below, for example https://awani-server.onrender.com
       # (or https://api.awani.earth once that name is set up).
       - key: VITE_API_URL
@@ -35,7 +30,7 @@ services:
       - key: VITE_CONTACT_EMAIL
         sync: false
 
-  # The AWANI server: contact form now, Stripe checkout from Phase 3.
+  # The AWANI server: contact form and Stripe checkout.
   # Starter plan, because free services sleep when idle and can't send email.
   - type: web
     runtime: node
@@ -55,7 +50,17 @@ services:
         value: https://awani.earth
       - key: MAIL_MODE
         value: smtp
+      - key: SITE_URL
+        value: https://awani.earth
       # Set these in the Render dashboard.
+      # Stripe: test keys until Neema says otherwise.
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      # Optional: where order alerts go (defaults to CONTACT_TO).
+      - key: ORDERS_TO
+        sync: false
       - key: CONTACT_TO
         sync: false
       - key: MAIL_FROM
