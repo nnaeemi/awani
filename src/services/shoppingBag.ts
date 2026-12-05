@@ -90,15 +90,6 @@ export class ShoppingBagService {
     return `item_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
   }
 
-  /**
-   * Format price from display string to cents
-   */
-  private parsePrice(priceDisplay: string): number {
-    // Remove $ and parse to cents
-    const cleaned = priceDisplay.replace(/[^0-9.]/g, '');
-    const dollars = parseFloat(cleaned);
-    return Math.round(dollars * 100);
-  }
 
   /**
    * Notify listeners of bag changes

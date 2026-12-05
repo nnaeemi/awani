@@ -7,9 +7,7 @@ import { HelmetProvider } from 'react-helmet-async';
 import { HomePage } from '@/pages/HomePage';
 import { TermsPage } from '@/pages/TermsPage';
 import { PrivacyPage } from '@/pages/PrivacyPage';
-import { PaymentPage } from '@/pages/PaymentPage';
 import { PaymentSuccessPage } from '@/pages/PaymentSuccessPage';
-import { UnsubscribePage } from '@/pages/UnsubscribePage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { ToastProvider } from '@/contexts/ToastContext';
 import { ShoppingBagProvider } from '@/contexts/ShoppingBagContext';
@@ -33,9 +31,7 @@ function App() {
           <div className="app">
             <Routes>
               <Route path="/" element={<HomePage />} />
-              <Route path="/payment" element={<PaymentPage />} />
               <Route path="/payment/success" element={<PaymentSuccessPage />} />
-              <Route path="/unsubscribe" element={<UnsubscribePage />} />
               <Route path="/terms" element={<TermsPage />} />
               <Route path="/privacy" element={<PrivacyPage />} />
               <Route path="*" element={<NotFoundPage />} />

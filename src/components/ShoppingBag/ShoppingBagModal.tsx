@@ -11,7 +11,7 @@ import { useToast } from '@/contexts/ToastContext';
 import './ShoppingBagModal.scss';
 
 export const ShoppingBagModal: React.FC = () => {
-  const { bag, isOpen, closeBag, removeItem, updateQuantity, clearBag } = useShoppingBag();
+  const { bag, isOpen, closeBag, removeItem, updateQuantity } = useShoppingBag();
   const [isCheckingOut, setIsCheckingOut] = useState(false);
   const toast = useToast();
 

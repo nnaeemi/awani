@@ -4,7 +4,6 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { Heart, ChevronUp, ChevronDown } from 'lucide-react';
-import { NewsletterSignup } from '@/components/Newsletter/NewsletterSignup';
 import type { NavItem } from '@/types';
 
 interface FooterProps {
@@ -13,7 +12,6 @@ interface FooterProps {
   links?: NavItem[];
   socialLinks?: NavItem[];
   copyright?: string;
-  showNewsletter?: boolean;
   privacyLink?: string;
   termsLink?: string;
   collapsible?: boolean;
@@ -25,7 +23,6 @@ export const Footer: React.FC<FooterProps> = ({
   links = [],
   socialLinks = [],
   copyright = `© ${new Date().getFullYear()} Awani. All rights reserved.`,
-  showNewsletter = true,
   collapsible = false,
   defaultCollapsed = false,
 }) => {
@@ -250,20 +247,6 @@ export const Footer: React.FC<FooterProps> = ({
                   </a>
                 ))}
               </div>
-
-              {/* Newsletter Section - Full Width Below */}
-              {showNewsletter && (
-                <div className="footer-newsletter-section">
-                  <NewsletterSignup
-                    variant="footer"
-                    title="Stay Updated"
-                    description="Get the latest insights and updates delivered to your inbox."
-                    placeholder="Enter your email"
-                    buttonText="Subscribe"
-                    showIcon={false}
-                  />
-                </div>
-              )}
 
               {/* Social Column */}
               {socialLinks.length > 0 && (

@@ -61,7 +61,7 @@ export function serializeComponent(component: ContentComponent): SerializedCompo
     metadata = {
       ...sanitizedRest,
       pages,
-    } as typeof metadata;
+    } as unknown as typeof metadata;
   } else if (component.type === 'two-column' && metadata) {
     // Handle two-column component's nested leftComponent and rightComponent
     const { leftComponent, rightComponent, ...restMetadata } = metadata;

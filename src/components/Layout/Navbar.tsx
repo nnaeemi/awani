@@ -4,7 +4,6 @@
 
 import React, { useState } from 'react';
 import { Menu, X } from 'lucide-react';
-import { ThemeSwitcher } from '@/components/ThemeSwitcher';
 import { ShoppingBagIcon } from '@/components/ShoppingBag';
 import { analytics } from '@/services/analytics';
 import type { NavItem } from '@/types';
@@ -18,7 +17,6 @@ interface NavbarProps {
 export const Navbar: React.FC<NavbarProps> = ({
   brand = 'Awani',
   navItems = [],
-  showThemeSwitcher = true,
 }) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 

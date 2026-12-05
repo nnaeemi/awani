@@ -12,7 +12,6 @@ interface ContactFormData {
   name: string;
   email: string;
   message: string;
-  subscribeToNewsletter?: boolean;
 }
 
 interface FormErrors {
@@ -34,7 +33,6 @@ export const ContactForm: React.FC<ContactFormProps> = ({
     name: '',
     email: '',
     message: '',
-    subscribeToNewsletter: false
   });
 
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -96,42 +94,6 @@ export const ContactForm: React.FC<ContactFormProps> = ({
         [name]: undefined
       }));
     }
-  };
-
-  const handleCheckboxChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const checkbox = e.target;
-    const { name } = checkbox;
-    const newCheckedValue = checkbox.checked;
-    
-    // Prevent event from bubbling to parent touch handlers
-    e.stopPropagation();
-    
-    // Track field interaction
-    trackFieldInteraction(name);
-    
-    // Update state with the new checked value
-    setFormData(prev => ({
-      ...prev,
-      subscribeToNewsletter: newCheckedValue
-    }));
-
-    // Clear error for this field
-    if (errors[name as keyof FormErrors]) {
-      setErrors(prev => ({
-        ...prev,
-        [name]: undefined
-      }));
-    }
-  };
-  
-  const handleCheckboxClick = (e: React.MouseEvent<HTMLInputElement>) => {
-    // Prevent event from bubbling to parent touch handlers on mobile
-    e.stopPropagation();
-  };
-  
-  const handleCheckboxTouchStart = (e: React.TouchEvent<HTMLInputElement>) => {
-    // Prevent event from bubbling to parent touch handlers
-    e.stopPropagation();
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -214,7 +176,6 @@ export const ContactForm: React.FC<ContactFormProps> = ({
                 name: '',
                 email: '',
                 message: '',
-                subscribeToNewsletter: false
               });
             }}
           >
@@ -275,24 +236,6 @@ export const ContactForm: React.FC<ContactFormProps> = ({
           placeholder="Tell us about the piece you're interested in, ask questions about sizing or care, or let us know how we can help..."
         />
         {errors.message && <span className="field-error">{errors.message}</span>}
-      </div>
-
-      <div className="input-group checkbox-group">
-        <div className="checkbox-wrapper">
-          <input
-            type="checkbox"
-            id="subscribeToNewsletter"
-            name="subscribeToNewsletter"
-            checked={Boolean(formData.subscribeToNewsletter)}
-            onChange={handleCheckboxChange}
-            onClick={handleCheckboxClick}
-            onTouchStart={handleCheckboxTouchStart}
-            value="subscribe"
-          />
-          <label className="checkbox-label" htmlFor="subscribeToNewsletter">
-            <span>Subscribe to our newsletter for new collection updates, care tips, and exclusive offers</span>
-          </label>
-        </div>
       </div>
 
       <div className="form-actions">
