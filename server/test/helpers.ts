@@ -61,6 +61,7 @@ export function paidSession(overrides: Partial<CheckoutSession> = {}): CheckoutS
     object: 'checkout.session',
     payment_status: 'paid',
     livemode: false,
+    metadata: { source: 'awani.earth', items: 'PONCHO-V1/One Size x1; PANTS-V1/Medium (Waist 28-31) x1' },
     created: 1_780_000_000,
     currency: 'usd',
     amount_total: 47400,

@@ -8,6 +8,27 @@ import type { CheckoutSessionParams } from './payments.js';
 export const BAG_LIMITS = { lines: 10, perLine: 5, total: 10 } as const;
 export const SHIPPING_COUNTRIES = ['US', 'CA'] as const;
 
+/**
+ * Marks AWANI's sessions. The Stripe account is shared with other
+ * businesses of the same LLC, so the server ignores anything without it.
+ */
+export const ORDER_SOURCE = 'awani.earth';
+
+/** Public addresses for Stripe's page (Stripe can't load images from a local computer). */
+const PUBLIC_SITE = 'https://awani.earth';
+
+/** How AWANI looks on Stripe's payment page, whatever the shared account's own branding is. */
+export const BRANDING = {
+  display_name: 'AWANI',
+  logo: { type: 'url', url: `${PUBLIC_SITE}/images/logo.png` },
+  icon: { type: 'url', url: `${PUBLIC_SITE}/apple-touch-icon.png` },
+  button_color: '#AF702D',
+  font_family: 'lora',
+} as const;
+
+/** Added to the account's statement text on the card statement, e.g. "NAEEMLEGACY* AWANI". */
+export const STATEMENT_SUFFIX = 'AWANI';
+
 export interface BagLine {
   sku: string;
   size: string;
@@ -76,11 +97,13 @@ export function checkoutParams(
     phone_number_collection: { enabled: true },
     billing_address_collection: 'auto',
     custom_text: { submit: { message: CHECKOUT_NOTE } },
+    branding_settings: { ...BRANDING },
     payment_intent_data: {
       description: 'AWANI order',
-      metadata: { source: 'awani.earth', items },
+      statement_descriptor_suffix: STATEMENT_SUFFIX,
+      metadata: { source: ORDER_SOURCE, items },
     },
-    metadata: { source: 'awani.earth', items },
+    metadata: { source: ORDER_SOURCE, items },
     success_url: `${siteUrl}/payment/success?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${siteUrl}/?bag=canceled`,
   };

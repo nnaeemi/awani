@@ -22,6 +22,8 @@ export interface Order {
   paymentIntentId: string | null;
   /** Metadata on the payment, where sent emails are remembered. */
   paymentMetadata: Record<string, string>;
+  /** "awani.earth" for AWANI's own checkouts; other businesses share the Stripe account. */
+  source: string;
   paid: boolean;
   live: boolean;
   createdAt: Date;
@@ -63,6 +65,7 @@ export function orderFromSession(session: CheckoutSession): Order {
     sessionId: session.id,
     paymentIntentId: piObj?.id ?? (typeof pi === 'string' ? pi : null),
     paymentMetadata: (piObj?.metadata as Record<string, string> | undefined) ?? {},
+    source: session.metadata?.source ?? '',
     paid: session.payment_status === 'paid',
     live: session.livemode,
     createdAt: new Date(session.created * 1000),

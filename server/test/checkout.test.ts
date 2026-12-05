@@ -91,6 +91,14 @@ describe('Stripe checkout settings', () => {
     expect(params.cancel_url).toBe('https://awani.earth/?bag=canceled');
   });
 
+  it('looks like AWANI on the shared Stripe account', () => {
+    expect(params.branding_settings?.display_name).toBe('AWANI');
+    expect(params.branding_settings?.logo).toEqual({ type: 'url', url: 'https://awani.earth/images/logo.png' });
+    expect(params.payment_intent_data?.statement_descriptor_suffix).toBe('AWANI');
+    expect(params.metadata?.source).toBe('awani.earth');
+    expect(params.payment_intent_data?.metadata?.source).toBe('awani.earth');
+  });
+
   it('shows a care note with no em dashes', () => {
     const submit = params.custom_text?.submit;
     const note = submit && typeof submit === 'object' ? submit.message : '';
@@ -173,7 +181,7 @@ describe('POST /stripe/webhook', () => {
   it('turns a paid session into an order alert and a confirmation, once', async () => {
     const { webhook, stripe, sent, events } = await start({ cfg: config({ ORDERS_TO: 'orders@example.com' }) });
     stripe.sessions.set('cs_test_abcdefghij123', paidSession());
-    const { payload, header } = signedEvent('checkout.session.completed', { id: 'cs_test_abcdefghij123' });
+    const { payload, header } = signedEvent('checkout.session.completed', { id: 'cs_test_abcdefghij123', metadata: { source: 'awani.earth' } });
 
     const first = await webhook(payload, header);
     expect(first.status).toBe(200);
@@ -192,7 +200,7 @@ describe('POST /stripe/webhook', () => {
   it('builds the order from Stripe, not from what the event says', async () => {
     const { webhook, stripe, sent } = await start();
     stripe.sessions.set('cs_test_abcdefghij123', paidSession());
-    const { payload, header } = signedEvent('checkout.session.completed', { id: 'cs_test_abcdefghij123', amount_total: 1, customer_details: { email: 'attacker@example.com' } });
+    const { payload, header } = signedEvent('checkout.session.completed', { id: 'cs_test_abcdefghij123', metadata: { source: 'awani.earth' }, amount_total: 1, customer_details: { email: 'attacker@example.com' } });
     await webhook(payload, header);
     expect(sent.map((m) => m.to)).toContain('ana@example.com');
     expect(sent.map((m) => m.to)).not.toContain('attacker@example.com');
@@ -202,7 +210,7 @@ describe('POST /stripe/webhook', () => {
   it('refuses unsigned or forged notifications', async () => {
     const { webhook, stripe, sent, events } = await start();
     stripe.sessions.set('cs_test_abcdefghij123', paidSession());
-    const { payload, header } = signedEvent('checkout.session.completed', { id: 'cs_test_abcdefghij123' });
+    const { payload, header } = signedEvent('checkout.session.completed', { id: 'cs_test_abcdefghij123', metadata: { source: 'awani.earth' } });
     expect((await webhook(payload)).status).toBe(400);
     expect((await webhook(payload.replace('cs_test', 'cs_TEST'), header)).status).toBe(400);
     expect((await webhook(payload, header.replace(/v1=[a-f0-9]+/, 'v1=' + '0'.repeat(64)))).status).toBe(400);
@@ -213,7 +221,7 @@ describe('POST /stripe/webhook', () => {
   it('waits for delayed payments to arrive', async () => {
     const { webhook, stripe, sent, events } = await start();
     stripe.sessions.set('cs_test_abcdefghij123', paidSession({ payment_status: 'unpaid' }));
-    const { payload, header } = signedEvent('checkout.session.completed', { id: 'cs_test_abcdefghij123' });
+    const { payload, header } = signedEvent('checkout.session.completed', { id: 'cs_test_abcdefghij123', metadata: { source: 'awani.earth' } });
     expect((await webhook(payload, header)).status).toBe(200);
     expect(sent).toHaveLength(0);
     expect(events).toEqual(['order_not_paid_yet']);
@@ -221,7 +229,7 @@ describe('POST /stripe/webhook', () => {
 
   it('acknowledges other events without doing anything', async () => {
     const { webhook, sent } = await start();
-    const { payload, header } = signedEvent('checkout.session.expired', { id: 'cs_test_abcdefghij123' });
+    const { payload, header } = signedEvent('checkout.session.expired', { id: 'cs_test_abcdefghij123', metadata: { source: 'awani.earth' } });
     expect((await webhook(payload, header)).status).toBe(200);
     expect(sent).toHaveLength(0);
   });
@@ -232,9 +240,32 @@ describe('POST /stripe/webhook', () => {
     const flaky = { send: async (m: { to: string }) => { calls++; if (calls === 2) throw new Error('smtp down'); sent.push(m.to); } };
     const { webhook, stripe } = await start({ mailer: flaky });
     stripe.sessions.set('cs_test_abcdefghij123', paidSession());
-    const { payload, header } = signedEvent('checkout.session.completed', { id: 'cs_test_abcdefghij123' });
+    const { payload, header } = signedEvent('checkout.session.completed', { id: 'cs_test_abcdefghij123', metadata: { source: 'awani.earth' } });
     expect((await webhook(payload, header)).status).toBe(500);
     expect((await webhook(payload, header)).status).toBe(200);
     expect(sent).toEqual(['inbox@example.com', 'ana@example.com']);
+  });
+
+  it('ignores sales from the other businesses on the same Stripe account', async () => {
+    const { webhook, stripe, sent, events } = await start();
+    const book = paidSession({ id: 'cs_test_bookorder12345', metadata: {} });
+    stripe.sessions.set('cs_test_bookorder12345', book);
+    // No AWANI mark on the event: ignored without even asking Stripe.
+    const plain = signedEvent('checkout.session.completed', { id: 'cs_test_bookorder12345', metadata: {} });
+    expect((await webhook(plain.payload, plain.header)).status).toBe(200);
+    // A forged mark on the event still fails, because the order is read from Stripe.
+    const forged = signedEvent('checkout.session.completed', { id: 'cs_test_bookorder12345', metadata: { source: 'awani.earth' } });
+    expect((await webhook(forged.payload, forged.header)).status).toBe(200);
+    expect(sent).toHaveLength(0);
+    expect(stripe.marks).toHaveLength(0);
+    expect(events).toEqual(['webhook_other_business', 'webhook_other_business']);
+  });
+});
+
+describe('thank-you summary on a shared account', () => {
+  it("won't show another business's order", async () => {
+    const { base, stripe } = await start();
+    stripe.sessions.set('cs_test_bookorder12345', paidSession({ id: 'cs_test_bookorder12345', metadata: {} }));
+    expect((await fetch(`${base}/checkout/session/cs_test_bookorder12345`)).status).toBe(404);
   });
 });

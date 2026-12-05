@@ -4,7 +4,7 @@
 import express, { type ErrorRequestHandler, type RequestHandler } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { CATALOG_ITEMS, type CatalogItem } from './catalog.generated.js';
-import { checkBag, checkoutParams } from './checkout.js';
+import { checkBag, checkoutParams, ORDER_SOURCE } from './checkout.js';
 import type { Config } from './config.js';
 import { checkContact, contactEmail } from './contact.js';
 import type { Mailer } from './mailer.js';
@@ -59,7 +59,15 @@ export function createApp({ config, mailer, payments, catalog = CATALOG_ITEMS, l
       res.json({ received: true });
       return;
     }
-    const sessionId = (event.data.object as { id?: string }).id ?? '';
+    const object = event.data.object as { id?: string; metadata?: Record<string, string> | null };
+    const sessionId = object.id ?? '';
+    // The Stripe account is shared with other businesses (the books), so
+    // their sales arrive here too. Leave them alone.
+    if (object.metadata?.source !== ORDER_SOURCE) {
+      log('webhook_other_business', { sessionId });
+      res.json({ received: true });
+      return;
+    }
     try {
       await handlePaidSession(sessionId);
       res.json({ received: true });
@@ -72,6 +80,10 @@ export function createApp({ config, mailer, payments, catalog = CATALOG_ITEMS, l
 
   async function handlePaidSession(sessionId: string) {
     const order = orderFromSession(await payments.getCheckoutSession(sessionId));
+    if (order.source !== ORDER_SOURCE) {
+      log('webhook_other_business', { sessionId });
+      return;
+    }
     if (!order.paid) {
       // Delayed payment methods report again when the money arrives.
       log('order_not_paid_yet', { sessionId });
@@ -190,6 +202,10 @@ export function createApp({ config, mailer, payments, catalog = CATALOG_ITEMS, l
     }
     try {
       const order = orderFromSession(await payments.getCheckoutSession(id));
+      if (order.source !== ORDER_SOURCE) {
+        res.status(404).json({ error: 'not_found' });
+        return;
+      }
       res.json({
         paid: order.paid,
         total: order.total,
