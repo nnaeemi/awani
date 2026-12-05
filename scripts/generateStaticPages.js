@@ -22,8 +22,6 @@ const pages = [
   { path: '/about', file: 'about/index.html' },
   { path: '/collections', file: 'collections/index.html' },
   { path: '/contact', file: 'contact/index.html' },
-  { path: '/payment', file: 'payment/index.html' },
-  { path: '/unsubscribe', file: 'unsubscribe/index.html' },
   { path: '/terms', file: 'terms/index.html' },
   { path: '/privacy', file: 'privacy/index.html' },
   { path: '/404', file: '404.html' }
@@ -50,16 +48,6 @@ const seoData = {
     title: 'Contact Awani - Start Your Custom Order or Ask Questions',
     description: 'Get in touch with Awani to start your custom order, ask questions about our collections, or learn more about our luxury alpaca wool clothing. Contact me to pay and reserve. Delivery in mid-September.',
     keywords: 'contact Awani, custom order, alpaca wool clothing, luxury fashion inquiry, fashion consultation, clothing questions, reserve clothing, custom alpaca wool'
-  },
-  '/payment': {
-    title: 'Payment - Complete Your Awani Order',
-    description: 'Secure payment for your Awani luxury alpaca wool clothing. Complete your order for ponchos, kimonos, pants, or leather accessories.',
-    keywords: 'payment, Awani order, luxury clothing payment, alpaca wool purchase, clothing payment'
-  },
-  '/unsubscribe': {
-    title: 'Unsubscribe from Newsletter - Awani',
-    description: 'Unsubscribe from the Awani newsletter. Stop receiving updates about new collections and custom orders.',
-    keywords: 'unsubscribe, newsletter, email unsubscribe, stop emails, Awani'
   },
   '/terms': {
     title: 'Terms of Service - Awani Luxury Fashion',
@@ -123,14 +111,12 @@ function generatePageHtml(path, seo) {
     <meta name="distribution" content="global">
     <meta name="rating" content="general">`;
 
-  // Special handling for 404 and payment pages (no index)
+  // 404 page is not indexed
   if (path === '/404') {
     additionalMeta += `
     <!-- 404 Specific Meta Tags -->
     <meta name="http-status" content="404">
     <meta name="robots" content="noindex,nofollow">`;
-  } else if (path === '/payment') {
-    additionalMeta = additionalMeta.replace('content="index,follow"', 'content="noindex,follow"');
   }
 
   // Insert additional meta tags before the closing head tag
@@ -190,18 +176,6 @@ const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
     <lastmod>${new Date().toISOString().split('T')[0]}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://awani.earth/payment</loc>
-    <lastmod>${new Date().toISOString().split('T')[0]}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://awani.earth/unsubscribe</loc>
-    <lastmod>${new Date().toISOString().split('T')[0]}</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.2</priority>
   </url>
   <url>
     <loc>https://awani.earth/terms</loc>
