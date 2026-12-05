@@ -2,6 +2,7 @@
 // MAIN APP COMPONENT
 // =============================================================================
 
+import { lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import { HomePage } from '@/pages/HomePage';
@@ -15,6 +16,10 @@ import { ToastPortal, BackToTop } from '@/components/ui';
 import { ShoppingBagModal } from '@/components/ShoppingBag';
 import { NotFoundHandler } from '@/components/NotFoundHandler';
 import '@/styles/main.scss';
+
+// Woven Book prototypes: loaded only when visited, never linked from the site.
+const BookIndex = lazy(() => import('@/prototypes/woven-book/BookIndex'));
+const WovenBook = lazy(() => import('@/prototypes/woven-book/WovenBook'));
 
 function App() {
   return (
@@ -34,6 +39,8 @@ function App() {
               <Route path="/payment/success" element={<PaymentSuccessPage />} />
               <Route path="/terms" element={<TermsPage />} />
               <Route path="/privacy" element={<PrivacyPage />} />
+              <Route path="/book" element={<Suspense fallback={null}><BookIndex /></Suspense>} />
+              <Route path="/book/:direction" element={<Suspense fallback={null}><WovenBook /></Suspense>} />
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </div>
