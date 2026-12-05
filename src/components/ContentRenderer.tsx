@@ -7,22 +7,8 @@ import type { ContentComponent } from '@/types';
 import {
   HeroSection,
   TextSection,
-  CardSection,
-  FeaturesSection,
-  StatsSection,
-  CTASection,
-  TestimonialSection,
-  GallerySection,
-  ImageShowcaseSection,
-  StoryGallerySection,
-  TimelineSection,
-  PricingSection,
   ProductsSection,
   FAQSection,
-  TeamSection,
-  LogoCloudSection,
-  NewsletterSection,
-  BenefitsSection,
   ContactFormSection,
   StorybookHero,
   TwoColumnSection,
@@ -52,53 +38,11 @@ export const ContentRenderer: React.FC<ContentRendererProps> = ({ components }) 
       case 'text':
         componentElement = <TextSection key={component.id} component={component} />;
         break;
-      case 'card':
-        componentElement = <CardSection key={component.id} component={component} />;
-        break;
-      case 'features':
-        componentElement = <FeaturesSection key={component.id} component={component} />;
-        break;
-      case 'stats':
-        componentElement = <StatsSection key={component.id} component={component} />;
-        break;
-      case 'cta':
-        componentElement = <CTASection key={component.id} component={component} />;
-        break;
-      case 'testimonial':
-        componentElement = <TestimonialSection key={component.id} component={component} />;
-        break;
-      case 'gallery':
-        componentElement = <GallerySection key={component.id} component={component} />;
-        break;
-      case 'timeline':
-        componentElement = <TimelineSection key={component.id} component={component} />;
-        break;
-      case 'pricing':
-        componentElement = <PricingSection key={component.id} component={component} />;
-        break;
       case 'products':
         componentElement = <ProductsSection key={component.id} component={component} />;
         break;
       case 'faq':
         componentElement = <FAQSection key={component.id} component={component} />;
-        break;
-      case 'team':
-        componentElement = <TeamSection key={component.id} component={component} />;
-        break;
-      case 'logo-cloud':
-        componentElement = <LogoCloudSection key={component.id} component={component} />;
-        break;
-      case 'newsletter':
-        componentElement = <NewsletterSection key={component.id} component={component} />;
-        break;
-      case 'story-gallery':
-        componentElement = <StoryGallerySection key={component.id} component={component} />;
-        break;
-      case 'image-showcase':
-        componentElement = <ImageShowcaseSection key={component.id} component={component} />;
-        break;
-      case 'benefits':
-        componentElement = <BenefitsSection key={component.id} component={component} />;
         break;
       case 'contact-form':
         componentElement = <ContactFormSection key={component.id} component={component} />;

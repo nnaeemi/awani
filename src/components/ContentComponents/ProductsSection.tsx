@@ -1,16 +1,33 @@
 // =============================================================================
-// PRODUCTS SECTION COMPONENT (Firestore-based)
+// PRODUCTS SECTION COMPONENT
 // =============================================================================
+// Renders products from the static catalog (src/data/catalog.ts).
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Check, Star, ShoppingCart, Maximize2, Minimize2 } from 'lucide-react';
 import { Button } from '@/components/Button';
 import { useShoppingBag } from '@/contexts/ShoppingBagContext';
 import { useToast } from '@/contexts/ToastContext';
-import { productsService } from '@/services/productsService';
+import { formatPrice, getProducts } from '@/data/catalog';
 import type { ContentComponent } from '@/types';
 import type { Product } from '@/types/products';
-import './PricingSection.scss'; // Reuse the same styles
+import './ProductsSection.scss';
+
+/** Shape the product card was written against. */
+function toCardFormat(product: Product) {
+  return {
+    name: product.name,
+    montageImage: product.montageImage,
+    description: product.description,
+    sizes: product.sizes,
+    features: product.features,
+    products: product.variants.map((variant) => ({
+      image: variant.image,
+      price: formatPrice(variant.price),
+    })),
+    popular: product.isPopular,
+  };
+}
 
 interface ProductsSectionProps {
   component: ContentComponent;
@@ -28,75 +45,12 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({ component }) =
  */
 const ProductsSectionImpl: React.FC<{ component: ContentComponent }> = ({ component }) => {
   const { id, title, content, metadata } = component;
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  
+
   const columns = metadata?.columns || 2;
-  const categoryFilter = metadata?.category; // Optional category filter (string or array of strings)
+  const categoryFilter = metadata?.category; // Optional category filter (one or several)
 
-  useEffect(() => {
-    const fetchProducts = async () => {
-      try {
-        setLoading(true);
-        setError(null);
-        
-        let fetchedProducts: Product[];
-        if (categoryFilter) {
-          // Support both single category string and array of categories
-          if (Array.isArray(categoryFilter)) {
-            // Fetch products for each category and combine
-            const productPromises = categoryFilter.map(cat => 
-              productsService.getProductsByCategory(cat)
-            );
-            const productArrays = await Promise.all(productPromises);
-            fetchedProducts = productArrays.flat();
-          } else {
-            // Single category string
-            fetchedProducts = await productsService.getProductsByCategory(categoryFilter);
-          }
-        } else {
-          fetchedProducts = await productsService.getAllProducts();
-        }
-        
-        setProducts(fetchedProducts);
-      } catch (err) {
-        console.error('Error fetching products:', err);
-        setError('Failed to load products');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchProducts();
-  }, [categoryFilter]);
-
-  if (loading) {
-    return (
-      <section id={id} className="content-section catalog-section">
-        <div className="container">
-          <div className="section-header">
-            <p>Loading products...</p>
-          </div>
-        </div>
-      </section>
-    );
-  }
-
-  if (error) {
-    return (
-      <section id={id} className="content-section catalog-section">
-        <div className="container">
-          <div className="section-header">
-            <p>{error}</p>
-          </div>
-        </div>
-      </section>
-    );
-  }
-
-  // Convert products to pricing format for compatibility with existing card component
-  const pricingFormat = products.map(product => productsService.convertProductToPricingFormat(product));
+  const products = getProducts(categoryFilter);
+  const pricingFormat = products.map(toCardFormat);
 
   return (
     <section id={id} className="content-section catalog-section">
@@ -115,7 +69,7 @@ const ProductsSectionImpl: React.FC<{ component: ContentComponent }> = ({ compon
         ) : (
           <div className={`catalog-grid grid-cols-${columns}`}>
             {pricingFormat.map((category: any, index: number) => (
-              <CatalogProductCard key={products[index]?.id || index} category={category} product={products[index]} />
+              <CatalogProductCard key={products[index]?.sku || index} category={category} product={products[index]} />
             ))}
           </div>
         )}
