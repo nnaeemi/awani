@@ -5,6 +5,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Heart, ChevronUp, ChevronDown } from 'lucide-react';
 import type { NavItem } from '@/types';
+import { Picture } from '@/components/ui/Picture';
 
 interface FooterProps {
   brand?: string;
@@ -221,8 +222,9 @@ export const Footer: React.FC<FooterProps> = ({
           <div className="footer-content">
             {/* Brand Section - Left Side */}
             <div className="footer-brand">
-              <img 
-                src="/images/logo.png" 
+              <Picture
+                src="/images/logo.png"
+                sizes="100px"
                 alt={`${brand} logo`}
                 className="footer-logo"
                 width="48"

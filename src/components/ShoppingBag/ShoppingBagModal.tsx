@@ -9,6 +9,7 @@ import { Button } from '@/components/Button';
 import { CheckoutError, startCheckout } from '@/services/payment';
 import { useToast } from '@/contexts/ToastContext';
 import './ShoppingBagModal.scss';
+import { Picture } from '@/components/ui/Picture';
 
 export const ShoppingBagModal: React.FC = () => {
   const { bag, isOpen, closeBag, removeItem, updateQuantity } = useShoppingBag();
@@ -82,7 +83,7 @@ export const ShoppingBagModal: React.FC = () => {
                 {bag.items.map((item) => (
                   <div key={item.id} className="bag-item">
                     <div className="item-image">
-                      <img src={item.image} alt={item.productName} loading="lazy" />
+                      <Picture src={item.image} sizes="100px" alt={item.productName} loading="lazy" />
                     </div>
                     <div className="item-details">
                       <div className="item-header">

@@ -4,6 +4,7 @@
 
 import React from 'react';
 import type { ContentComponent } from '@/types';
+import { Picture } from '@/components/ui/Picture';
 
 interface TextSectionProps {
   component: ContentComponent;
@@ -47,8 +48,9 @@ const TextSectionImpl: React.FC<{ component: ContentComponent }> = ({ component 
               {/* Image Above */}
               <div className="text-section-image-top">
                 <div className="text-section-img-wrapper">
-                  <img 
-                    src={image} 
+                  <Picture
+                    src={image}
+                    sizes="(max-width: 768px) 100vw, 960px"
                     alt={imageAlt}
                     className="text-section-img"
                   />
@@ -86,8 +88,9 @@ const TextSectionImpl: React.FC<{ component: ContentComponent }> = ({ component 
             {/* Image Column */}
             <div className="text-section-image">
               <div className="text-section-img-wrapper">
-                <img 
-                  src={image} 
+                <Picture
+                  src={image}
+                  sizes="(max-width: 768px) 100vw, 50vw"
                   alt={imageAlt}
                   className="text-section-img"
                 />

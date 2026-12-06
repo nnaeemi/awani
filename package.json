@@ -12,7 +12,8 @@
     "lint:fix": "eslint . --fix",
     "type-check": "tsc --noEmit",
     "test:rules": "firebase emulators:exec --only firestore,storage --project demo-awani \"vitest run --config tests/rules/vitest.config.ts\"",
-    "functions:build": "cd functions && npm run build"
+    "functions:build": "cd functions && npm run build",
+    "images": "node scripts/optimizeImages.mjs"
   },
   "dependencies": {
     "clsx": "^2.0.0",
@@ -36,6 +37,7 @@
     "firebase-tools": "^13.35.1",
     "globals": "^15.12.0",
     "sass": "^1.83.0",
+    "sharp": "0.34.5",
     "tsx": "^4.23.15",
     "typescript": "^5.7.2",
     "typescript-eslint": "^8.18.2",

@@ -120,6 +120,17 @@ img {
   display: block;
 }
 
+// <Picture> wraps an <img> to offer WebP copies; the wrapper adds no box, so
+// the <img> is laid out exactly as if it stood alone.
+picture {
+  display: contents;
+}
+
+// Otherwise the (empty) <source> would count as an item in flex rows with a gap.
+picture > source {
+  display: none;
+}
+
 // Form Elements
 // -----------------------------------------------------------------------------
 input, textarea, select {

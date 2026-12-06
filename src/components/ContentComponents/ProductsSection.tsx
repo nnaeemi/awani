@@ -12,6 +12,7 @@ import { formatPrice, getProducts } from '@/data/catalog';
 import type { ContentComponent } from '@/types';
 import type { Product } from '@/types/products';
 import './ProductsSection.scss';
+import { Picture } from '@/components/ui/Picture';
 
 /** Shape the product card was written against. */
 function toCardFormat(product: Product) {
@@ -174,8 +175,9 @@ const CatalogProductCard: React.FC<{ category: any; product?: Product }> = ({ ca
       {/* Product Image Gallery */}
       <div className="product-image-container">
         <div className="product-main-image">
-          <img 
-            src={currentImage} 
+          <Picture
+            src={currentImage}
+            sizes="(max-width: 768px) 100vw, 50vw"
             alt={selectedProduct !== null ? `${category.name} ${selectedProduct + 1}` : `${category.name} Collection`}
             loading="lazy"
           />
@@ -200,7 +202,7 @@ const CatalogProductCard: React.FC<{ category: any; product?: Product }> = ({ ca
                 onClick={() => setSelectedProduct(idx)}
                 aria-label={`View ${category.name} ${idx + 1}`}
               >
-                <img src={product.image} alt={`${category.name} ${idx + 1}`} />
+                <Picture src={product.image} sizes="48px" alt={`${category.name} ${idx + 1}`} />
               </button>
             ))}
           </div>

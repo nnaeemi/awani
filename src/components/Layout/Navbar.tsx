@@ -7,6 +7,7 @@ import { Menu, X } from 'lucide-react';
 import { ShoppingBagIcon } from '@/components/ShoppingBag';
 import { analytics } from '@/services/analytics';
 import type { NavItem } from '@/types';
+import { Picture } from '@/components/ui/Picture';
 
 interface NavbarProps {
   brand?: string;
@@ -45,8 +46,9 @@ export const Navbar: React.FC<NavbarProps> = ({
       <div className="container">
         <div className="navbar-content">
           <a href="/" className="nav-brand">
-            <img 
-              src="/images/logo.png" 
+            <Picture
+              src="/images/logo.png"
+              sizes="64px"
               alt={`${brand} logo`}
               className="nav-logo"
               width="32"

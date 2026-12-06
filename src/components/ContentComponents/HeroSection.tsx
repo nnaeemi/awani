@@ -6,6 +6,7 @@ import React from 'react';
 import { Button } from '@/components/Button';
 import { createActionHandler, convertButtonToAction } from '@/utils/actionHandler';
 import type { ContentComponent } from '@/types';
+import { Picture } from '@/components/ui/Picture';
 
 interface HeroSectionProps {
   component: ContentComponent;
@@ -71,7 +72,7 @@ const HeroSectionImpl: React.FC<{ component: ContentComponent }> = ({ component 
           <div className="hero-content hero-content-centered">
             {showLogo && logo && (
               <div className="hero-logo">
-                <img src={logo} alt="Awani" className="hero-logo-image" />
+                <Picture src={logo} sizes="120px" alt="Awani" className="hero-logo-image" />
                 <h1 className="hero-logo-text">Awani</h1>
               </div>
             )}
