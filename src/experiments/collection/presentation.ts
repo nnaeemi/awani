@@ -85,3 +85,26 @@ export const EXPERIMENT_PRODUCTS = [
   { sku: 'AWANI-PONCHO', defaultIndex: 2 },
   { sku: 'AWANI-KIMONO', defaultIndex: 2 },
 ] as const;
+
+/**
+ * Text beside the lens, keyed by garment SKU. "cut" shows near the As worn end
+ * and "weave" near the Weave end. Wording from the Follow the weave prototype.
+ */
+export const GARMENT_COPY: Record<string, { cut: string; weave: string }> = {
+  'AWANI-PONCHO': {
+    cut: 'A hooded alpaca layer with a fringed edge and a woven panel down the back.',
+    weave: 'On these ponchos, long bands of weave run down from the hood. The pattern and its scale vary by piece.',
+  },
+  'AWANI-KIMONO': {
+    cut: 'An open front, with shalina running from the collar down both edges.',
+    weave:
+      'One front panel carries small repeats. Another opens into a line of larger diamonds. Each shalina motif varies from piece to piece.',
+  },
+};
+
+/**
+ * The cover's two ways in: this garment, opened at the worn photo or at the
+ * weave. `crop` centres the narrow close-up tile on the dark band, a little
+ * right of the stage's anchor.
+ */
+export const COVER = { sku: 'AWANI-PONCHO', pieceIndex: 2, crop: [0.5, 0.6] as [number, number] } as const;

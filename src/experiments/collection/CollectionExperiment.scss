@@ -226,24 +226,23 @@ body.weave-exp-body {
     }
   }
 
-  // Add to bag and All options share one row, so the panel is no taller than
-  // it was with a single button.
-  &__actions {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
+  // The text beside the lens: the cut near As worn, the weave near Weave.
+  &__note {
+    margin-bottom: 18px;
 
-  &__add {
-    min-height: 48px;
-    padding: 10px 14px;
-    border: 1px solid transparent;
-    background: var(--paper);
-    color: #241d17 !important;
-    font-weight: 600;
-
-    &:hover {
-      background: #fff4e4;
+    h2 {
+      margin: 0 0 4px;
+      font-family: inherit;
+      font-size: 1rem !important; // The site sets phone h2 sizes with !important.
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+    p {
+      max-width: 42ch;
+      color: var(--muted);
+      font-size: 0.875rem;
+      line-height: 1.5;
     }
   }
 
@@ -278,7 +277,7 @@ body.weave-exp-body {
     h2 {
       margin: 0;
       font-family: inherit;
-      font-size: 1.35rem;
+      font-size: 1.35rem !important; // As above: beats the site's phone h2 size.
       font-weight: 550;
       letter-spacing: -0.035em;
       color: var(--ink);
@@ -334,6 +333,156 @@ body.weave-exp-body {
     }
   }
 
+  &__chooser-note {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+
+  // On the garment page the wordmark is a button back to the cover. The extra
+  // class level beats the `button` reset above.
+  .weave-exp__wordmark {
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-size: clamp(21px, 2.6vw, 32px);
+    font-weight: 700;
+    letter-spacing: -0.085em;
+  }
+
+  &__origin,
+  &__micro {
+    color: var(--muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+  }
+  &__micro {
+    color: var(--accent);
+  }
+
+  // Cover: the worn photo and a narrow close-up, side by side.
+  &__cover {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 1px;
+    height: clamp(380px, calc(100svh - 230px), 820px);
+    background: var(--line);
+  }
+
+  &__cover-worn,
+  &__cover-weave {
+    position: relative;
+    overflow: hidden;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background-color: #3b3027;
+    background-repeat: no-repeat;
+    text-align: left;
+  }
+
+  &__cover-worn img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  &__cover-label {
+    position: absolute;
+    left: clamp(12px, 2.4vw, 28px);
+    bottom: clamp(12px, 2.4vw, 28px);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    color: var(--ink);
+    text-shadow: 0 1px 14px rgb(0 0 0 / 55%);
+
+    strong {
+      font-size: clamp(2.6rem, 9vw, 6rem);
+      font-weight: 600;
+      letter-spacing: -0.09em;
+      line-height: 0.9;
+    }
+    span {
+      font-size: 0.875rem;
+      text-decoration: underline;
+      text-underline-offset: 0.25em;
+    }
+  }
+
+  &__cover-weave &__cover-label span {
+    padding: 5px 7px;
+    background: var(--paper);
+    color: #241d17;
+    text-decoration: none;
+    text-shadow: none;
+    font-weight: 600;
+  }
+
+  &__intro {
+    padding: 24px 0 44px;
+
+    p {
+      max-width: 40ch;
+      color: var(--muted);
+    }
+  }
+
+  // Teaser for the next garment, in the lens the visitor is using.
+  &__next {
+    display: flex;
+    width: 100%;
+    min-height: 150px;
+    margin: 0 0 28px;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid #3c342b;
+    background: var(--panel);
+    text-align: left;
+
+    &:hover strong {
+      color: var(--accent);
+    }
+  }
+
+  &__next-copy {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 3px;
+    padding: 16px clamp(16px, 3vw, 38px);
+
+    strong {
+      font-size: clamp(2.2rem, 5vw, 3.4rem);
+      font-weight: 600;
+      letter-spacing: -0.09em;
+      line-height: 0.95;
+    }
+  }
+
+  &__next-link {
+    font-size: 0.875rem;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  &__next-photo {
+    flex: 0 0 min(42%, 420px);
+    background-color: #3b3027;
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center 30%;
+  }
+
   @media (max-width: 760px) {
     padding-inline: 0;
 
@@ -356,12 +505,6 @@ body.weave-exp-body {
     &__piece {
       margin-bottom: 4px;
     }
-    &__product {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      align-items: baseline;
-      gap: 0 12px;
-    }
     h1 {
       margin: 0 0 5px -2px;
       font-size: clamp(2.2rem, 9vw, 3.2rem);
@@ -369,11 +512,20 @@ body.weave-exp-body {
     &__price {
       margin: 0;
     }
-    &__facts {
-      grid-column: 1 / -1;
-    }
     &__lens {
-      margin: 4px 0 3px;
+      margin: 4px 0 6px;
+    }
+    &__cover {
+      height: clamp(320px, calc(100svh - 250px), 640px);
+    }
+    &__intro {
+      padding: 20px 16px 36px;
+    }
+    &__next {
+      min-height: 132px;
+      margin: 0;
+      border-inline: 0;
+      padding-bottom: env(safe-area-inset-bottom);
     }
     &__chooser {
       inset: auto 0 0 0;

@@ -1,34 +1,38 @@
 // =============================================================================
 // WEAVE TO WORN (experiment)
 // =============================================================================
-// Opens on a tight crop of the cloth. A native range control pulls the camera
-// back along the same band until the whole photo shows. The camera runs
+// A cover gives two ways into one garment: the worn photo, or a close-up of
+// the weave. Each garment page has one stage, where a native range control
+// moves the camera between the weave and the whole photo. The camera runs
 // outside React: dragging or easing writes one transform per frame, and the
-// rest of the page only re-renders when the piece or garment changes. A pinch
-// on the photo (two fingers, or a trackpad) moves the same control.
+// page only re-renders when the piece, the garment or the lens side changes.
+// A pinch on the photo (two fingers, or a trackpad) moves the same control,
+// and the view you're in carries to the next garment.
+//
+// Pieces are made to order. The four photos per garment are past pieces,
+// shown as examples, so nothing here adds to the bag.
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { CATALOG, formatPrice } from '@/data/catalog';
-import { useShoppingBag } from '@/contexts/ShoppingBagContext';
-import { useToast } from '@/contexts/ToastContext';
 import { IMAGES } from '@/data/images.generated';
 import { Picture } from '@/components/ui/Picture';
 import type { Product } from '@/types/products';
-import { EXPERIMENT_PRODUCTS, WEAVE_FRAMING, type WeaveFraming } from './presentation';
+import { COVER, EXPERIMENT_PRODUCTS, GARMENT_COPY, WEAVE_FRAMING, type WeaveFraming } from './presentation';
 import { cameraFrame } from './weaveCamera';
 import './CollectionExperiment.scss';
 
 const EASE_MS = 440;
 
-const thumbOf = (src: string) => {
+/** A smaller WebP copy made by `npm run images`, or the original if there is none. */
+const copyOf = (src: string, width: number) => {
   const name = src.replace(/^\/images\//, '').replace(/\.[a-z]+$/i, '');
-  return IMAGES[src] ? `/images/opt/${name}-160.webp` : src;
+  return IMAGES[src]?.widths.includes(width) ? `/images/opt/${name}-${width}.webp` : src;
 };
+
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 interface Piece {
   sku: string;
-  /** "Poncho - Option 3", as the bag, checkout and order emails name it. */
-  variantName: string;
   src: string;
   price: number;
   width: number;
@@ -43,7 +47,6 @@ function piecesOf(product: Product): Piece[] {
       const info = IMAGES[variant.image];
       return {
         sku: variant.sku,
-        variantName: variant.variantName,
         src: variant.image,
         price: variant.price,
         width: info?.width ?? 900,
@@ -59,16 +62,128 @@ const PRODUCTS = EXPERIMENT_PRODUCTS.map(({ sku, defaultIndex }) => {
   return { product, pieces: piecesOf(product), defaultIndex };
 });
 
+const COVER_PRODUCT = PRODUCTS.findIndex(({ product }) => product.sku === COVER.sku);
+if (COVER_PRODUCT < 0) throw new Error(`The cover garment ${COVER.sku} is not in the experiment`);
+
+/** Which side of the slider the visitor is on: the text and teaser follow it. */
+type Lens = 'weave' | 'worn';
+const lensOf = (distance: number): Lens => (distance < 50 ? 'weave' : 'worn');
+
+/**
+ * A crop of the photo around its weave anchor, as a CSS background. `size` is
+ * a background-size: zoom by height ("auto 260%") for a tall, narrow tile and
+ * by width ("300% auto") for a wide one, so the crop always fills the tile.
+ */
+function weaveCrop(piece: Piece, size: string, at = piece.framing.anchor): CSSProperties {
+  const [x, y] = at;
+  return {
+    backgroundImage: `url("${piece.src}")`,
+    backgroundSize: size,
+    backgroundPosition: `${x * 100}% ${y * 100}%`,
+  };
+}
+
 export function CollectionExperiment() {
-  const [productIndex, setProductIndex] = useState(0);
-  const [selections, setSelections] = useState<number[]>(() => PRODUCTS.map((p) => p.defaultIndex));
+  const [entry, setEntry] = useState<{ distance: number } | null>(null);
+
+  // Dark page behind iOS overscroll, only while this route is open.
+  useEffect(() => {
+    document.body.classList.add('weave-exp-body');
+    return () => document.body.classList.remove('weave-exp-body');
+  }, []);
+
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, [entry]);
+
+  if (!entry) return <Cover onEnter={(distance) => setEntry({ distance })} />;
+  return (
+    <GarmentView
+      startProduct={COVER_PRODUCT}
+      startPiece={COVER.pieceIndex}
+      startDistance={entry.distance}
+      onCover={() => setEntry(null)}
+    />
+  );
+}
+
+// -----------------------------------------------------------------------------
+// Cover: two ways into the same garment, the slider's two ends.
+// -----------------------------------------------------------------------------
+
+function Cover({ onEnter }: { onEnter: (distance: number) => void }) {
+  const { product, pieces } = PRODUCTS[COVER_PRODUCT];
+  const piece = pieces[COVER.pieceIndex];
+
+  useEffect(() => {
+    document.title = 'AWANI | Follow the weave';
+  }, []);
+
+  return (
+    <div className="weave-exp">
+      <header className="weave-exp__head">
+        <span className="weave-exp__wordmark">AWANI</span>
+        <span className="weave-exp__origin">Sacred Valley, Peru</span>
+      </header>
+      <main>
+        <div className="weave-exp__cover">
+          <button
+            type="button"
+            className="weave-exp__cover-worn"
+            aria-label={`${product.name}: see the cut`}
+            onClick={() => onEnter(100)}
+          >
+            <img src={piece.src} alt="" width={piece.width} height={piece.height} draggable={false} />
+            <span className="weave-exp__cover-label">
+              <strong>{product.name}</strong>
+              <span>See the cut</span>
+            </span>
+          </button>
+          <button
+            type="button"
+            className="weave-exp__cover-weave"
+            style={weaveCrop(piece, 'auto 260%', COVER.crop)}
+            aria-label={`${product.name}: see the weave`}
+            onClick={() => onEnter(0)}
+          >
+            <span className="weave-exp__cover-label">
+              <span>See the weave</span>
+            </span>
+          </button>
+        </div>
+        <section className="weave-exp__intro">
+          <h1>Follow the weave</h1>
+          <p>Start with the cut or look close at the cloth. Carry that view to the next piece.</p>
+        </section>
+      </main>
+    </div>
+  );
+}
+
+// -----------------------------------------------------------------------------
+// Garment page: the stage, the lens and the text that goes with it.
+// -----------------------------------------------------------------------------
+
+interface GarmentViewProps {
+  startProduct: number;
+  startPiece: number;
+  /** 0 opens at the weave, 100 at the whole photo. */
+  startDistance: number;
+  onCover: () => void;
+}
+
+function GarmentView({ startProduct, startPiece, startDistance, onCover }: GarmentViewProps) {
+  const [productIndex, setProductIndex] = useState(startProduct);
+  const [selections, setSelections] = useState<number[]>(() =>
+    PRODUCTS.map((p, i) => (i === startProduct ? startPiece : p.defaultIndex)),
+  );
   const [chooserOpen, setChooserOpen] = useState(false);
-  const { addItem, openBag } = useShoppingBag();
-  const toast = useToast();
+  const [lens, setLens] = useState<Lens>(lensOf(startDistance));
 
   const { product, pieces } = PRODUCTS[productIndex];
   const pieceIndex = selections[productIndex];
   const piece = pieces[pieceIndex];
+  const copy = GARMENT_COPY[product.sku];
 
   const stageRef = useRef<HTMLElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
@@ -77,7 +192,8 @@ export function CollectionExperiment() {
   const wideRef = useRef<HTMLButtonElement>(null);
   const chooseRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const distanceRef = useRef(0);
+  const distanceRef = useRef(startDistance);
+  const lensRef = useRef(lens);
   const closeScaleRef = useRef(1);
   const frameRef = useRef(0);
   const pieceRef = useRef(piece);
@@ -105,7 +221,10 @@ export function CollectionExperiment() {
     img.style.transform = frame.transform;
   }, []);
 
-  /** Moves the camera and the control together, without a React render. */
+  /**
+   * Moves the camera and the control together. React renders only when the
+   * visitor crosses the middle, to swap the text beside the lens.
+   */
   const setDistance = useCallback(
     (value: number) => {
       distanceRef.current = value;
@@ -123,6 +242,11 @@ export function CollectionExperiment() {
       }
       weaveRef.current?.setAttribute('aria-pressed', String(near));
       wideRef.current?.setAttribute('aria-pressed', String(far));
+      const side = lensOf(value);
+      if (side !== lensRef.current) {
+        lensRef.current = side;
+        setLens(side);
+      }
       draw();
     },
     [draw],
@@ -137,8 +261,7 @@ export function CollectionExperiment() {
     (target: number) => {
       stopEasing();
       const start = distanceRef.current;
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (reduced || start === target) {
+      if (prefersReducedMotion() || start === target) {
         setDistance(target);
         return;
       }
@@ -175,17 +298,17 @@ export function CollectionExperiment() {
       Math.hypot(touches[0].clientX - touches[1].clientX, touches[0].clientY - touches[1].clientY);
 
     let startGap = 0;
-    let startDistance = 0;
+    let startAt = 0;
     const onTouchStart = (event: TouchEvent) => {
       if (event.touches.length !== 2) return;
       stopEasing();
       startGap = gap(event.touches);
-      startDistance = distanceRef.current;
+      startAt = distanceRef.current;
     };
     const onTouchMove = (event: TouchEvent) => {
       if (event.touches.length !== 2 || !startGap) return;
       event.preventDefault(); // Stop the browser zooming the whole page.
-      zoomBy(startDistance, gap(event.touches) / startGap);
+      zoomBy(startAt, gap(event.touches) / startGap);
     };
     const onTouchEnd = (event: TouchEvent) => {
       if (event.touches.length < 2) startGap = 0;
@@ -227,15 +350,9 @@ export function CollectionExperiment() {
     };
   }, [draw, stopEasing]);
 
-  // Dark page behind iOS overscroll, only while this route is open.
   useEffect(() => {
-    document.body.classList.add('weave-exp-body');
-    return () => document.body.classList.remove('weave-exp-body');
-  }, []);
-
-  useEffect(() => {
-    document.title = `AWANI | ${product.name} ${pieceIndex + 1}`;
-  }, [product.name, pieceIndex]);
+    document.title = `AWANI | ${product.name}`;
+  }, [product.name]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -254,36 +371,23 @@ export function CollectionExperiment() {
     setProductIndex(index);
   };
 
-  const addToBag = () => {
-    addItem({
-      categoryName: product.name,
-      productName: piece.variantName,
-      image: piece.src,
-      price: piece.price,
-      priceDisplay: formatPrice(piece.price),
-      size: product.sizes[0] ?? '',
-      description: product.description,
-      categoryDescription: product.description,
-      sku: piece.sku,
-    });
-    toast.success('Added to shopping bag');
-    openBag();
+  // The next garment, shown in the current lens. A piece that never opens
+  // close up (Kimono 1) is shown worn even from the weave side.
+  const nextIndex = (productIndex + 1) % PRODUCTS.length;
+  const next = PRODUCTS[nextIndex];
+  const nextPiece = next.pieces[selections[nextIndex]];
+  const nextLens: Lens = nextPiece.framing.openWide ? 'worn' : lens;
+  const goNext = () => {
+    switchProduct(nextIndex);
+    window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
   };
-
-  // "One Size · Pure Alpaca Wool" on one line, the origin on the next; a
-  // missing fact is left out rather than leaving a stray dot.
-  const facts = useMemo(
-    () => ({
-      line: [product.sizes.join(', '), product.metadata?.material].filter(Boolean).join(' · '),
-      origin: product.metadata?.origin,
-    }),
-    [product],
-  );
 
   return (
     <div className="weave-exp">
       <header className="weave-exp__head">
-        <span className="weave-exp__wordmark">AWANI</span>
+        <button type="button" className="weave-exp__wordmark" aria-label="AWANI, back to the cover" onClick={onCover}>
+          AWANI
+        </button>
         <nav className="weave-exp__nav" aria-label="Collection">
           {PRODUCTS.map(({ product: item }, index) => (
             <button
@@ -302,7 +406,7 @@ export function CollectionExperiment() {
         <figure
           className="weave-exp__stage"
           ref={stageRef}
-          style={{ '--preview': `url("${thumbOf(piece.src)}")` } as CSSProperties}
+          style={{ '--preview': `url("${copyOf(piece.src, 160)}")` } as CSSProperties}
         >
           <img
             key={piece.src}
@@ -316,24 +420,29 @@ export function CollectionExperiment() {
 
         <section className="weave-exp__panel" aria-labelledby="weave-exp-title" data-sku={piece.sku}>
           <p className="weave-exp__piece" role="status">
-            Option {pieceIndex + 1} of {pieces.length}
+            Past piece {pieceIndex + 1} of {pieces.length}
           </p>
           <div className="weave-exp__product">
             <h1 id="weave-exp-title">{product.name}</h1>
-            <p className="weave-exp__price">{formatPrice(piece.price)}</p>
+            <p className="weave-exp__price">Made to order / Alpaca / {formatPrice(piece.price)}</p>
             <p className="weave-exp__facts">
-              {facts.line}
-              {facts.origin && (
+              Shipping included
+              {product.metadata?.origin && (
                 <>
                   <br />
-                  {facts.origin}
+                  {product.metadata.origin}
                 </>
               )}
             </p>
           </div>
 
           <div className="weave-exp__lens">
-            <button type="button" ref={weaveRef} aria-pressed="true" onClick={() => easeTo(0)}>
+            <button
+              type="button"
+              ref={weaveRef}
+              aria-pressed={Math.round(startDistance) === 0}
+              onClick={() => easeTo(0)}
+            >
               Weave
             </button>
             <input
@@ -342,35 +451,60 @@ export function CollectionExperiment() {
               min={0}
               max={100}
               step={1}
-              defaultValue={0}
+              defaultValue={startDistance}
               aria-label="Photo distance"
-              aria-valuetext="Weave detail"
               onChange={(event) => {
                 stopEasing();
                 setDistance(Number(event.currentTarget.value));
               }}
             />
-            <button type="button" ref={wideRef} aria-pressed="false" onClick={() => easeTo(100)}>
+            <button
+              type="button"
+              ref={wideRef}
+              aria-pressed={Math.round(startDistance) === 100}
+              onClick={() => easeTo(100)}
+            >
               {piece.framing.wideLabel}
             </button>
           </div>
 
-          <div className="weave-exp__actions">
-            <button type="button" className="weave-exp__add" onClick={addToBag}>
-              Add to bag
-            </button>
-            <button
-              type="button"
-              className="weave-exp__choose"
-              ref={chooseRef}
-              aria-haspopup="dialog"
-              onClick={() => setChooserOpen(true)}
-            >
-              All options
-            </button>
-          </div>
+          {copy && (
+            <div className="weave-exp__note">
+              <h2>{lens === 'weave' ? 'Shalina up close' : 'The shape on the body'}</h2>
+              <p>{lens === 'weave' ? copy.weave : copy.cut}</p>
+            </div>
+          )}
+
+          <button
+            type="button"
+            className="weave-exp__choose"
+            ref={chooseRef}
+            aria-haspopup="dialog"
+            onClick={() => setChooserOpen(true)}
+          >
+            Past pieces
+          </button>
         </section>
       </main>
+
+      <button type="button" className="weave-exp__next" onClick={goNext}>
+        <span className="weave-exp__next-copy">
+          <span className="weave-exp__micro">{nextLens === 'weave' ? 'Next in this view' : 'Next in the catalog'}</span>
+          <strong>{next.product.name}</strong>
+          <span className="weave-exp__next-link">
+            {nextLens === 'weave' ? `See the ${next.product.name.toLowerCase()} weave` : 'See the cut'}
+          </span>
+        </span>
+        <span
+          className="weave-exp__next-photo"
+          aria-hidden="true"
+          style={
+            nextLens === 'weave'
+              ? weaveCrop(nextPiece, '300% auto')
+              : { backgroundImage: `url("${copyOf(nextPiece.src, 480)}")` }
+          }
+        />
+      </button>
 
       <dialog
         ref={dialogRef}
@@ -393,22 +527,25 @@ export function CollectionExperiment() {
         {chooserOpen && (
           <>
             <div className="weave-exp__chooser-head">
-              <h2 id="weave-exp-chooser-title">Choose a {product.name.toLowerCase()}</h2>
+              <h2 id="weave-exp-chooser-title">Past {product.name.toLowerCase()}s</h2>
               <button type="button" onClick={() => dialogRef.current?.close()}>
                 Close
               </button>
             </div>
+            <p className="weave-exp__chooser-note">
+              Pieces made before. Each shalina motif varies from piece to piece, so yours will differ.
+            </p>
             <div className="weave-exp__grid">
               {pieces.map((option, index) => (
                 <button
                   key={option.sku}
                   type="button"
                   aria-pressed={index === pieceIndex}
-                  aria-label={`Option ${index + 1}, ${option.framing.alt}`}
+                  aria-label={`Past piece ${index + 1}, ${option.framing.alt}`}
                   onClick={() => choosePiece(index)}
                 >
                   <Picture src={option.src} sizes="120px" alt="" loading="lazy" decoding="async" />
-                  <span>Option {index + 1}</span>
+                  <span>Piece {index + 1}</span>
                 </button>
               ))}
             </div>
