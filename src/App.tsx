@@ -2,6 +2,7 @@
 // MAIN APP COMPONENT
 // =============================================================================
 
+import { lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import { HomePage } from '@/pages/HomePage';
@@ -15,6 +16,9 @@ import { ToastPortal, BackToTop } from '@/components/ui';
 import { ShoppingBagModal } from '@/components/ShoppingBag';
 import { NotFoundHandler } from '@/components/NotFoundHandler';
 import '@/styles/main.scss';
+
+// Unlinked review route for the weave-to-worn experiment, loaded only when visited.
+const CollectionExperimentPage = lazy(() => import('@/pages/CollectionExperimentPage'));
 
 function App() {
   return (
@@ -34,6 +38,14 @@ function App() {
               <Route path="/payment/success" element={<PaymentSuccessPage />} />
               <Route path="/terms" element={<TermsPage />} />
               <Route path="/privacy" element={<PrivacyPage />} />
+              <Route
+                path="/collection-experiment"
+                element={
+                  <Suspense fallback={null}>
+                    <CollectionExperimentPage />
+                  </Suspense>
+                }
+              />
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </div>
