@@ -30,7 +30,7 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     "currency": "usd",
     "image": "/images/poncho1.jpg",
     "prices": {
-      "test": "price_1UjSUh01XdLofTqI2vGMx2Mz",
+      "test": "price_1UjmD0BA76z724QS0C9krd4R",
       "live": null
     }
   },
@@ -46,7 +46,7 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     "currency": "usd",
     "image": "/images/poncho2.jpg",
     "prices": {
-      "test": "price_1UjSUi01XdLofTqI1BQu56if",
+      "test": "price_1UjmD1BA76z724QSdCW1QNXD",
       "live": null
     }
   },
@@ -62,7 +62,7 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     "currency": "usd",
     "image": "/images/poncho3.jpg",
     "prices": {
-      "test": "price_1UjSUj01XdLofTqIaojZZEcQ",
+      "test": "price_1UjmD3BA76z724QSoBT3FOl2",
       "live": null
     }
   },
@@ -78,7 +78,7 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     "currency": "usd",
     "image": "/images/poncho4.jpg",
     "prices": {
-      "test": "price_1UjSUk01XdLofTqI4oU0CEoN",
+      "test": "price_1UjmD4BA76z724QSi884dBSM",
       "live": null
     }
   },
@@ -94,7 +94,7 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     "currency": "usd",
     "image": "/images/kimono1.jpg",
     "prices": {
-      "test": "price_1UjSUl01XdLofTqIgaIEshH9",
+      "test": "price_1UjmD5BA76z724QSV0J3RLgq",
       "live": null
     }
   },
@@ -110,7 +110,7 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     "currency": "usd",
     "image": "/images/kimono2.jpg",
     "prices": {
-      "test": "price_1UjSUm01XdLofTqIpXNXkOv0",
+      "test": "price_1UjmD6BA76z724QSf9KiJ3si",
       "live": null
     }
   },
@@ -126,7 +126,7 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     "currency": "usd",
     "image": "/images/kimono3.jpg",
     "prices": {
-      "test": "price_1UjSUo01XdLofTqIl2YR1rIk",
+      "test": "price_1UjmD8BA76z724QSnvQ24Yn0",
       "live": null
     }
   },
@@ -142,7 +142,7 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     "currency": "usd",
     "image": "/images/kimono4.jpg",
     "prices": {
-      "test": "price_1UjSUp01XdLofTqIzcEiQwdS",
+      "test": "price_1UjmD9BA76z724QSH4GXYjst",
       "live": null
     }
   },
@@ -158,7 +158,7 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     "currency": "usd",
     "image": "/images/pants1.jpg",
     "prices": {
-      "test": "price_1UjSUq01XdLofTqIdJNGoKvb",
+      "test": "price_1UjmDABA76z724QSV9XS5nPQ",
       "live": null
     }
   },
@@ -174,7 +174,7 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     "currency": "usd",
     "image": "/images/pants2.jpg",
     "prices": {
-      "test": "price_1UjSUr01XdLofTqIYt40Rw0p",
+      "test": "price_1UjmDCBA76z724QSv400DWvS",
       "live": null
     }
   },
@@ -190,7 +190,7 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     "currency": "usd",
     "image": "/images/pants3.jpg",
     "prices": {
-      "test": "price_1UjSUs01XdLofTqIM19nLP8K",
+      "test": "price_1UjmDDBA76z724QSZP5atRSg",
       "live": null
     }
   },
@@ -206,7 +206,7 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     "currency": "usd",
     "image": "/images/pants4.jpg",
     "prices": {
-      "test": "price_1UjSUt01XdLofTqIIJk6Q1HQ",
+      "test": "price_1UjmDEBA76z724QS0ZJH3TQp",
       "live": null
     }
   },
@@ -222,7 +222,7 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     "currency": "usd",
     "image": "/images/leather-front.jpg",
     "prices": {
-      "test": "price_1UjSUu01XdLofTqIB3JvEXk4",
+      "test": "price_1UjmDGBA76z724QS4Uw2zDv2",
       "live": null
     }
   },
@@ -238,7 +238,7 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     "currency": "usd",
     "image": "/images/leather-front2.jpg",
     "prices": {
-      "test": "price_1UjSUv01XdLofTqIQzqwPh4g",
+      "test": "price_1UjmDHBA76z724QSt6hTE3wP",
       "live": null
     }
   },
@@ -254,7 +254,7 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     "currency": "usd",
     "image": "/images/leather-front-brown.jpg",
     "prices": {
-      "test": "price_1UjSUw01XdLofTqIKkr9BldX",
+      "test": "price_1UjmDIBA76z724QSy3uR3MNe",
       "live": null
     }
   },
@@ -270,7 +270,7 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     "currency": "usd",
     "image": "/images/leather-back-brown.jpg",
     "prices": {
-      "test": "price_1UjSUx01XdLofTqIqpR3qt5d",
+      "test": "price_1UjmDKBA76z724QSg2ZiPFm7",
       "live": null
     }
   }
