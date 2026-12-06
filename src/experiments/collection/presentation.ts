@@ -4,7 +4,7 @@
 // How each photo is framed in /collection-experiment. Prices, names, sizes and
 // SKUs come from src/data/catalog.ts; this file only says where the camera
 // looks. Keyed by variant SKU, so a piece keeps its framing if the catalog
-// order changes. "Piece N" on screen is the presentation order, not identity.
+// order changes. "Option N" on screen matches the shop, the bag and checkout.
 
 export interface WeaveFraming {
   /** Point the close view centres on, as a fraction of the photo (0 to 1). */
@@ -16,10 +16,18 @@ export interface WeaveFraming {
   wideLabel: 'As worn' | 'Full photo';
   /** A matched close-up photograph of the same motif, once one exists. */
   macroSrc?: string;
+  /**
+   * Show this piece pulled back to the whole photo when it is chosen, rather
+   * than at the current distance. Visitors can still slide in to the weave.
+   */
+  openWide?: boolean;
 }
 
 export const WEAVE_FRAMING: Record<string, WeaveFraming> = {
   'AWANI-KIMONO-V1': {
+    // Up close, this band's hooked-cross motif reads as a swastika to many US
+    // visitors, so the piece is never shown close up first.
+    openWide: true,
     anchor: [0.43, 0.57],
     closeZoom: 2.5,
     wideLabel: 'As worn',
@@ -69,8 +77,11 @@ export const WEAVE_FRAMING: Record<string, WeaveFraming> = {
   },
 };
 
-/** The garments in the experiment, in tab order, with the piece each opens on. */
+/**
+ * The garments in the experiment, in tab order (the shop's order), with the
+ * piece each opens on. The page opens on Poncho option 3.
+ */
 export const EXPERIMENT_PRODUCTS = [
-  { sku: 'AWANI-KIMONO', defaultIndex: 0 },
   { sku: 'AWANI-PONCHO', defaultIndex: 2 },
+  { sku: 'AWANI-KIMONO', defaultIndex: 2 },
 ] as const;
