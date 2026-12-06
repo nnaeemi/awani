@@ -16,12 +16,11 @@ if (!fs.existsSync(indexPath)) {
 
 const indexHtml = fs.readFileSync(indexPath, 'utf8');
 
-// Pages to generate
+// Pages to generate. Only routes the site really has (src/App.tsx); /about,
+// /collections and /contact were removed in Phase 6 because they showed the
+// "page not found" screen.
 const pages = [
   { path: '/', file: 'index.html' },
-  { path: '/about', file: 'about/index.html' },
-  { path: '/collections', file: 'collections/index.html' },
-  { path: '/contact', file: 'contact/index.html' },
   { path: '/terms', file: 'terms/index.html' },
   { path: '/privacy', file: 'privacy/index.html' },
   { path: '/404', file: '404.html' }
@@ -33,21 +32,6 @@ const seoData = {
     title: 'Awani - Luxury Alpaca Wool Clothing | Sustainable High-End Fashion',
     description: 'Discover luxury custom clothing made from the finest organic alpaca wool. Timeless designs, sustainable practices, and exceptional craftsmanship. Shop our ponchos, kimonos, pants, and leather accessories.',
     keywords: 'alpaca wool, luxury clothing, sustainable fashion, organic fibers, custom clothing, high-end fashion, alpaca sweaters, sustainable luxury, ethical fashion, handmade clothing, natural fibers, Peruvian alpaca, Sacred Valley'
-  },
-  '/about': {
-    title: 'About Awani - Sustainable Luxury Fashion | Our Story',
-    description: 'Learn about Awani\'s commitment to creating luxury clothing from organic alpaca wool. Discover our story, values, and the Peruvian artisans who bring our designs to life in the Sacred Valley.',
-    keywords: 'Awani, sustainable fashion, luxury clothing, alpaca wool, ethical fashion, organic fibers, artisan craftsmanship, sustainable luxury, fashion brand, Peruvian artisans, Sacred Valley'
-  },
-  '/collections': {
-    title: 'Awani Collections - Luxury Alpaca Wool Clothing Catalog',
-    description: 'Explore our curated catalog of luxury alpaca wool clothing. Handcrafted ponchos, kimono garments with rare shalina weavings, alpaca wool pants, and hand-stitched leather accessories. Each piece is one-of-a-kind.',
-    keywords: 'alpaca wool clothing, luxury collections, ponchos, kimono garments, alpaca pants, leather accessories, sustainable fashion, organic alpaca, luxury sweaters, handmade clothing, Peruvian craftsmanship'
-  },
-  '/contact': {
-    title: 'Contact Awani - Start Your Custom Order or Ask Questions',
-    description: 'Get in touch with Awani to start your custom order, ask questions about our collections, or learn more about our luxury alpaca wool clothing. Contact me to pay and reserve. Delivery in mid-September.',
-    keywords: 'contact Awani, custom order, alpaca wool clothing, luxury fashion inquiry, fashion consultation, clothing questions, reserve clothing, custom alpaca wool'
   },
   '/terms': {
     title: 'Terms of Service - Awani Luxury Fashion',
@@ -90,8 +74,8 @@ function generatePageHtml(path, seo) {
     <meta property="og:description" content="${seo.description}">
     <meta property="og:url" content="https://awani.earth${path}">
     <meta property="og:image" content="https://awani.earth/images/logo.png">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
+    <meta property="og:image:width" content="1440">
+    <meta property="og:image:height" content="1074">
     <meta property="og:site_name" content="Awani">
     <meta property="og:locale" content="en_US">
 
@@ -160,24 +144,6 @@ const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://awani.earth/about</loc>
-    <lastmod>${new Date().toISOString().split('T')[0]}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://awani.earth/collections</loc>
-    <lastmod>${new Date().toISOString().split('T')[0]}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://awani.earth/contact</loc>
-    <lastmod>${new Date().toISOString().split('T')[0]}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://awani.earth/terms</loc>
     <lastmod>${new Date().toISOString().split('T')[0]}</lastmod>
     <changefreq>yearly</changefreq>
@@ -206,12 +172,7 @@ Sitemap: https://awani.earth/sitemap.xml
 Disallow: /admin/
 Disallow: /private/
 Disallow: /api/
-Disallow: /functions/
-
-# Allow all other content
-Allow: /about/
-Allow: /collections/
-Allow: /contact/`;
+Disallow: /functions/`;
 
 fs.writeFileSync(path.resolve(distPath, 'robots.txt'), robotsTxt);
 console.log('✅ Generated: robots.txt');
