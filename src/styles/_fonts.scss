@@ -1,14 +1,5 @@
 // =============================================================================
 // CUSTOM FONTS
 // =============================================================================
-
-// Roxborough CF - Brand Font
-// -----------------------------------------------------------------------------
-@font-face {
-  font-family: 'Roxborough CF';
-  src: url('../assets/fonts/Roxborough CF.ttf') format('truetype');
-  font-weight: normal;
-  font-style: normal;
-  font-display: swap;
-}
-
+// None are loaded. Roxborough CF (src/assets/fonts) was declared here but no
+// style used it, so it was removed from the build in Phase 6 (2026-12-05).
