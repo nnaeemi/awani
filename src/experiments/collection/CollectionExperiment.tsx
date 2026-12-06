@@ -4,10 +4,13 @@
 // Opens on a tight crop of the cloth. A native range control pulls the camera
 // back along the same band until the whole photo shows. The camera runs
 // outside React: dragging or easing writes one transform per frame, and the
-// rest of the page only re-renders when the piece or garment changes.
+// rest of the page only re-renders when the piece or garment changes. A pinch
+// on the photo (two fingers, or a trackpad) moves the same control.
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { CATALOG } from '@/data/catalog';
+import { CATALOG, formatPrice } from '@/data/catalog';
+import { useShoppingBag } from '@/contexts/ShoppingBagContext';
+import { useToast } from '@/contexts/ToastContext';
 import { IMAGES } from '@/data/images.generated';
 import { Picture } from '@/components/ui/Picture';
 import type { Product } from '@/types/products';
@@ -17,9 +20,6 @@ import './CollectionExperiment.scss';
 
 const EASE_MS = 440;
 
-const formatPrice = (cents: number) =>
-  `$${(cents / 100).toLocaleString('en-US', { maximumFractionDigits: cents % 100 ? 2 : 0 })}`;
-
 const thumbOf = (src: string) => {
   const name = src.replace(/^\/images\//, '').replace(/\.[a-z]+$/i, '');
   return IMAGES[src] ? `/images/opt/${name}-160.webp` : src;
@@ -27,6 +27,8 @@ const thumbOf = (src: string) => {
 
 interface Piece {
   sku: string;
+  /** "Poncho - Option 3", as the bag, checkout and order emails name it. */
+  variantName: string;
   src: string;
   price: number;
   width: number;
@@ -41,6 +43,7 @@ function piecesOf(product: Product): Piece[] {
       const info = IMAGES[variant.image];
       return {
         sku: variant.sku,
+        variantName: variant.variantName,
         src: variant.image,
         price: variant.price,
         width: info?.width ?? 900,
@@ -60,6 +63,8 @@ export function CollectionExperiment() {
   const [productIndex, setProductIndex] = useState(0);
   const [selections, setSelections] = useState<number[]>(() => PRODUCTS.map((p) => p.defaultIndex));
   const [chooserOpen, setChooserOpen] = useState(false);
+  const { addItem, openBag } = useShoppingBag();
+  const toast = useToast();
 
   const { product, pieces } = PRODUCTS[productIndex];
   const pieceIndex = selections[productIndex];
@@ -73,6 +78,7 @@ export function CollectionExperiment() {
   const chooseRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const distanceRef = useRef(0);
+  const closeScaleRef = useRef(1);
   const frameRef = useRef(0);
   const pieceRef = useRef(piece);
   pieceRef.current = piece;
@@ -90,8 +96,10 @@ export function CollectionExperiment() {
       photo: { width: current.width, height: current.height },
       anchor: current.framing.anchor,
       closeZoom: current.framing.closeZoom,
+      pixelRatio: window.devicePixelRatio || 1,
       distance: distanceRef.current,
     });
+    closeScaleRef.current = frame.closeScale;
     img.style.width = `${frame.width}px`;
     img.style.height = `${frame.height}px`;
     img.style.transform = frame.transform;
@@ -146,10 +154,67 @@ export function CollectionExperiment() {
     [setDistance, stopEasing],
   );
 
-  // A new piece keeps the current distance and redraws before paint.
+  // A new piece keeps the current distance (or starts pulled back, if its
+  // framing says so) and redraws before paint.
   useLayoutEffect(() => {
-    setDistance(distanceRef.current);
+    setDistance(piece.framing.openWide ? 100 : distanceRef.current);
   }, [piece, setDistance]);
+
+  // Pinch on the photo: spreading the fingers moves in towards the weave.
+  // Scale is exponential in distance, so a pinch that doubles the gap between
+  // the fingers doubles the photo's size, as a pinch-zoom would.
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const zoomBy = (from: number, ratio: number) => {
+      const steps = Math.log(closeScaleRef.current);
+      if (steps <= 0 || !Number.isFinite(ratio) || ratio <= 0) return;
+      setDistance(Math.max(0, Math.min(100, from - (100 * Math.log(ratio)) / steps)));
+    };
+    const gap = (touches: TouchList) =>
+      Math.hypot(touches[0].clientX - touches[1].clientX, touches[0].clientY - touches[1].clientY);
+
+    let startGap = 0;
+    let startDistance = 0;
+    const onTouchStart = (event: TouchEvent) => {
+      if (event.touches.length !== 2) return;
+      stopEasing();
+      startGap = gap(event.touches);
+      startDistance = distanceRef.current;
+    };
+    const onTouchMove = (event: TouchEvent) => {
+      if (event.touches.length !== 2 || !startGap) return;
+      event.preventDefault(); // Stop the browser zooming the whole page.
+      zoomBy(startDistance, gap(event.touches) / startGap);
+    };
+    const onTouchEnd = (event: TouchEvent) => {
+      if (event.touches.length < 2) startGap = 0;
+    };
+    // A trackpad pinch arrives as a wheel event with the Ctrl key set.
+    const onWheel = (event: WheelEvent) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      stopEasing();
+      zoomBy(distanceRef.current, Math.exp(-event.deltaY / 100));
+    };
+    // Safari's own pinch-to-zoom of the page.
+    const onGesture = (event: Event) => event.preventDefault();
+
+    stage.addEventListener('touchstart', onTouchStart, { passive: true });
+    stage.addEventListener('touchmove', onTouchMove, { passive: false });
+    stage.addEventListener('touchend', onTouchEnd);
+    stage.addEventListener('touchcancel', onTouchEnd);
+    stage.addEventListener('wheel', onWheel, { passive: false });
+    stage.addEventListener('gesturestart', onGesture);
+    return () => {
+      stage.removeEventListener('touchstart', onTouchStart);
+      stage.removeEventListener('touchmove', onTouchMove);
+      stage.removeEventListener('touchend', onTouchEnd);
+      stage.removeEventListener('touchcancel', onTouchEnd);
+      stage.removeEventListener('wheel', onWheel);
+      stage.removeEventListener('gesturestart', onGesture);
+    };
+  }, [setDistance, stopEasing]);
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -189,8 +254,29 @@ export function CollectionExperiment() {
     setProductIndex(index);
   };
 
+  const addToBag = () => {
+    addItem({
+      categoryName: product.name,
+      productName: piece.variantName,
+      image: piece.src,
+      price: piece.price,
+      priceDisplay: formatPrice(piece.price),
+      size: product.sizes[0] ?? '',
+      description: product.description,
+      categoryDescription: product.description,
+      sku: piece.sku,
+    });
+    toast.success('Added to shopping bag');
+    openBag();
+  };
+
+  // "One Size · Pure Alpaca Wool" on one line, the origin on the next; a
+  // missing fact is left out rather than leaving a stray dot.
   const facts = useMemo(
-    () => [product.sizes.join(', '), product.metadata?.material, product.metadata?.origin].filter(Boolean),
+    () => ({
+      line: [product.sizes.join(', '), product.metadata?.material].filter(Boolean).join(' · '),
+      origin: product.metadata?.origin,
+    }),
     [product],
   );
 
@@ -230,15 +316,19 @@ export function CollectionExperiment() {
 
         <section className="weave-exp__panel" aria-labelledby="weave-exp-title" data-sku={piece.sku}>
           <p className="weave-exp__piece" role="status">
-            Piece {pieceIndex + 1} of {pieces.length}
+            Option {pieceIndex + 1} of {pieces.length}
           </p>
           <div className="weave-exp__product">
             <h1 id="weave-exp-title">{product.name}</h1>
             <p className="weave-exp__price">{formatPrice(piece.price)}</p>
             <p className="weave-exp__facts">
-              {facts[0]} · {facts[1]}
-              <br />
-              {facts[2]}
+              {facts.line}
+              {facts.origin && (
+                <>
+                  <br />
+                  {facts.origin}
+                </>
+              )}
             </p>
           </div>
 
@@ -265,15 +355,20 @@ export function CollectionExperiment() {
             </button>
           </div>
 
-          <button
-            type="button"
-            className="weave-exp__choose"
-            ref={chooseRef}
-            aria-haspopup="dialog"
-            onClick={() => setChooserOpen(true)}
-          >
-            Choose a piece
-          </button>
+          <div className="weave-exp__actions">
+            <button type="button" className="weave-exp__add" onClick={addToBag}>
+              Add to bag
+            </button>
+            <button
+              type="button"
+              className="weave-exp__choose"
+              ref={chooseRef}
+              aria-haspopup="dialog"
+              onClick={() => setChooserOpen(true)}
+            >
+              All options
+            </button>
+          </div>
         </section>
       </main>
 
@@ -309,11 +404,11 @@ export function CollectionExperiment() {
                   key={option.sku}
                   type="button"
                   aria-pressed={index === pieceIndex}
-                  aria-label={`Piece ${index + 1}, ${option.framing.alt}`}
+                  aria-label={`Option ${index + 1}, ${option.framing.alt}`}
                   onClick={() => choosePiece(index)}
                 >
                   <Picture src={option.src} sizes="120px" alt="" loading="lazy" decoding="async" />
-                  <span>Piece {index + 1}</span>
+                  <span>Option {index + 1}</span>
                 </button>
               ))}
             </div>

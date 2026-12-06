@@ -226,7 +226,15 @@ body.weave-exp-body {
     }
   }
 
-  &__choose {
+  // Add to bag and All options share one row, so the panel is no taller than
+  // it was with a single button.
+  &__actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  &__add {
     min-height: 48px;
     padding: 10px 14px;
     border: 1px solid transparent;
@@ -236,6 +244,18 @@ body.weave-exp-body {
 
     &:hover {
       background: #fff4e4;
+    }
+  }
+
+  &__choose {
+    min-height: 48px;
+    padding: 10px 14px;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink);
+
+    &:hover {
+      border-color: var(--accent);
     }
   }
 
