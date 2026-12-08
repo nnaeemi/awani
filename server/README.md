@@ -51,10 +51,18 @@ npm run sync-catalog              # lists what would change
 npm run sync-catalog -- --apply   # makes the changes in Stripe
 ```
 
-This creates one Stripe Product per garment option (ID = SKU in lowercase)
-with one Price, and writes the Price IDs into `src/catalog.generated.ts`
-(test and live kept apart; commit that file). Live keys also need `--live`.
-A test checks that the generated file still matches the site catalog.
+This creates one Stripe Product per SKU (ID = SKU in lowercase) with one
+Price, and writes the Price IDs into `src/catalog.generated.ts` (test and live
+kept apart; commit that file). Live keys also need `--live`. A made-to-order
+garment (Poncho, Kimono) is one SKU, and the customer's garment color and weave
+color are kept in the order's metadata (`line_1`, `line_2`, ...); other
+garments are sold one option at a time. AWANI products no longer in the
+catalog are archived. A test checks that the generated file still matches the
+site catalog.
+
+Live checkout refuses a made-to-order garment until its colors are confirmed:
+set `colorsConfirmed: true` in `src/data/catalog.ts` once the weavers confirm
+the lists, then run the sync script.
 
 ## Full test payment on your Mac
 
@@ -78,7 +86,7 @@ orders. With a test key they use test orders; real orders need a live key
 and `--live`.
 
 ```bash
-npm run orders:export                        # CSV packing list in server/exports/
+npm run orders:export                        # CSV list in server/exports/, one row per garment line
 npm run orders:export -- --since 2027-01-01
 npm run orders:email -- cs_... --stage production          # shows the email
 npm run orders:email -- cs_... --stage production --send   # sends it

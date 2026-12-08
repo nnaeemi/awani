@@ -210,7 +210,13 @@ export function createApp({ config, mailer, payments, catalog = CATALOG_ITEMS, l
         paid: order.paid,
         total: order.total,
         currency: order.currency,
-        items: order.lines.map((l) => ({ name: l.name, size: l.size, quantity: l.quantity, amount: l.amount })),
+        items: order.lines.map((l) => ({
+          name: l.name,
+          size: l.size,
+          quantity: l.quantity,
+          amount: l.amount,
+          ...(l.colors ? { garmentColor: l.colors.garment, weaveColor: l.colors.weave } : {}),
+        })),
       });
     } catch (error) {
       const missing = (error as { code?: string; statusCode?: number })?.statusCode === 404;

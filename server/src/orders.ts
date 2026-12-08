@@ -4,7 +4,8 @@
 
 import type Stripe from 'stripe';
 import { escapeHtml, oneLine } from './contact.js';
-import { CARE, CONFIRMATION } from './copy.js';
+import type { Colors } from './checkout.js';
+import { CARE, CONFIRMATION, colorsText } from './copy.js';
 import type { MailMessage } from './mailer.js';
 import type { CheckoutSession } from './payments.js';
 
@@ -15,6 +16,8 @@ export interface OrderLine {
   quantity: number;
   /** US cents, for the whole line. */
   amount: number;
+  /** Made-to-order pieces only. */
+  colors?: Colors;
 }
 
 export interface Order {
@@ -32,14 +35,55 @@ export interface Order {
   currency: string;
   total: number;
   lines: OrderLine[];
+  /** The order's own line record disagrees with Stripe's line items, so colors may be missing. */
+  linesMismatch: boolean;
   customer: { name: string; email: string; phone: string };
   shipping: { name: string; lines: string[] } | null;
   /** The shipping address in parts, for the CSV. */
   address: { street: string; city: string; state: string; postalCode: string; country: string } | null;
 }
 
+interface RecordedLine {
+  sku: string;
+  size: string;
+  colors?: Colors;
+  quantity: number;
+}
+
+/** The bag lines checkout.ts wrote into the session's metadata ("line_1", ...), or null if there are none. */
+export function recordedLines(metadata: Record<string, string> | null | undefined): RecordedLine[] | null {
+  const lines: RecordedLine[] = [];
+  for (let i = 1; metadata?.[`line_${i}`] !== undefined; i++) {
+    const [sku = '', size = '', garment = '', weave = '', qty = ''] = metadata[`line_${i}`]!.split('|');
+    lines.push({ sku, size, quantity: Number(qty), ...(garment && weave ? { colors: { garment, weave } } : {}) });
+  }
+  return lines.length > 0 ? lines : null;
+}
+
+/**
+ * Splits Stripe's lines (one per price) into the bag's lines, with colors.
+ * Stripe stays the record of what was paid: if the two disagree in any way,
+ * Stripe's lines are kept as they are and the order is flagged.
+ */
+function splitByRecord(stripeLines: OrderLine[], recorded: RecordedLine[]): { lines: OrderLine[]; mismatch: boolean } {
+  const lines: OrderLine[] = [];
+  for (const sl of stripeLines) {
+    const mine = recorded.filter((r) => r.sku === sl.sku);
+    if (mine.reduce((n, r) => n + r.quantity, 0) !== sl.quantity) return { lines: stripeLines, mismatch: true };
+    let left = sl.amount;
+    mine.forEach((r, i) => {
+      // Shares of the line's amount; the last one takes any rounding.
+      const amount = i === mine.length - 1 ? left : Math.round((sl.amount * r.quantity) / sl.quantity);
+      left -= amount;
+      lines.push({ ...sl, size: r.size || sl.size, quantity: r.quantity, amount, ...(r.colors ? { colors: r.colors } : {}) });
+    });
+  }
+  const mismatch = recorded.some((r) => !stripeLines.some((sl) => sl.sku === r.sku));
+  return mismatch ? { lines: stripeLines, mismatch } : { lines, mismatch };
+}
+
 export function orderFromSession(session: CheckoutSession): Order {
-  const lines: OrderLine[] = (session.line_items?.data ?? []).map((li) => {
+  const stripeLines: OrderLine[] = (session.line_items?.data ?? []).map((li) => {
     const product = li.price?.product;
     const productObj = product && typeof product === 'object' && !('deleted' in product && product.deleted) ? (product as Stripe.Product) : null;
     return {
@@ -50,6 +94,8 @@ export function orderFromSession(session: CheckoutSession): Order {
       amount: li.amount_total,
     };
   });
+  const recorded = recordedLines(session.metadata);
+  const { lines, mismatch } = recorded ? splitByRecord(stripeLines, recorded) : { lines: stripeLines, mismatch: false };
   const pi = session.payment_intent;
   const piObj = pi && typeof pi === 'object' ? pi : null;
   const ship = session.collected_information?.shipping_details ?? null;
@@ -77,6 +123,7 @@ export function orderFromSession(session: CheckoutSession): Order {
     currency: session.currency ?? 'usd',
     total: session.amount_total ?? lines.reduce((n, l) => n + l.amount, 0),
     lines,
+    linesMismatch: mismatch,
     customer: {
       name: session.customer_details?.name ?? '',
       email: session.customer_details?.email ?? '',
@@ -113,8 +160,13 @@ export function money(cents: number, currency = 'usd'): string {
   return currency.toLowerCase() === 'usd' ? `$${text}` : `${text} ${currency.toUpperCase()}`;
 }
 
+/** "Poncho, Ivory with a Sand weave (One Size)". */
+export function itemLabel(l: OrderLine): string {
+  return `${l.name}${l.colors ? `, ${colorsText(l.colors.garment, l.colors.weave)}` : ''}${l.size ? ` (${l.size})` : ''}`;
+}
+
 function lineText(l: OrderLine, currency: string) {
-  return `${l.name}${l.size ? ` (${l.size})` : ''} x${l.quantity}: ${money(l.amount, currency)}`;
+  return `${itemLabel(l)} x${l.quantity}: ${money(l.amount, currency)}`;
 }
 
 function list(items: string[]) {
@@ -181,6 +233,9 @@ export function orderAlertEmail(order: Order, to: string, from: string): MailMes
     ? `https://dashboard.stripe.com/${order.live ? '' : 'test/'}payments/${order.paymentIntentId}`
     : '';
   const rows = [
+    ...(order.linesMismatch
+      ? ['CHECK THIS ORDER: its color record does not match what Stripe charged, so colors may be missing below. Look at the session metadata in Stripe.', '']
+      : []),
     ...order.lines.map((l) => `${lineText(l, order.currency)}${l.sku ? ` [${l.sku}]` : ''}`),
     '',
     `Total: ${money(order.total, order.currency)} (shipping included)`,

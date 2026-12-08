@@ -4,10 +4,11 @@
 import { escapeHtml, oneLine } from './contact.js';
 import { CONFIRMATION, PRODUCTION, SHIPPED } from './copy.js';
 import type { MailMessage } from './mailer.js';
-import { money, type Order } from './orders.js';
+import { itemLabel, money, type Order } from './orders.js';
 
 // ---------------------------------------------------------------------------
-// CSV
+// CSV: one row per garment line, so it reads as a list for the weavers. The
+// order's details repeat on each of its rows; "Order total" is per order.
 
 export const CSV_COLUMNS = [
   'Date',
@@ -16,16 +17,20 @@ export const CSV_COLUMNS = [
   'Customer',
   'Email',
   'Phone',
-  'Pieces',
-  'Items',
-  'SKUs',
+  'Item',
+  'Garment color',
+  'Weave color',
+  'Size',
+  'Quantity',
+  'SKU',
   'Ship to name',
   'Address',
   'City',
   'State',
   'Postal code',
   'Country',
-  'Total',
+  'Order total',
+  'Check colors',
   'In production email',
   'Shipped (tracking)',
   'Stripe link',
@@ -52,30 +57,33 @@ export function stripeLink(order: Order): string {
 
 export function ordersCsv(orders: Order[], timeZone = 'America/Managua'): string {
   const date = new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' });
-  const rows = orders.map((o) => {
-    const ship = o.shipping;
-    return [
+  const rows = orders.flatMap((o) =>
+    o.lines.map((l) => [
       date.format(o.createdAt),
       o.sessionId,
       orderStatus(o),
       o.customer.name,
       o.customer.email,
       o.customer.phone,
-      o.lines.reduce((n, l) => n + l.quantity, 0),
-      o.lines.map((l) => `${l.name}${l.size ? ` (${l.size})` : ''} x${l.quantity}`).join('; '),
-      o.lines.map((l) => l.sku).join('; '),
-      ship?.name ?? '',
+      l.name,
+      l.colors?.garment ?? '',
+      l.colors?.weave ?? '',
+      l.size,
+      l.quantity,
+      l.sku,
+      o.shipping?.name ?? '',
       o.address?.street ?? '',
       o.address?.city ?? '',
       o.address?.state ?? '',
       o.address?.postalCode ?? '',
       o.address?.country ?? '',
       money(o.total, o.currency),
+      o.linesMismatch ? 'Yes, see Stripe' : '',
       o.paymentMetadata.awani_production ? 'Sent' : '',
       o.paymentMetadata.awani_shipped ?? '',
       stripeLink(o),
-    ].map(csvCell);
-  });
+    ].map(csvCell)),
+  );
   return [CSV_COLUMNS.map(csvCell).join(','), ...rows.map((r) => r.join(','))].join('\r\n') + '\r\n';
 }
 
@@ -104,7 +112,7 @@ export function cleanTracking(value: string): string | null {
 const WRAP_START = '<div style="font-family: Georgia, serif; font-size: 16px; line-height: 1.55; color: #2b2118; max-width: 560px;">';
 
 function itemsText(order: Order) {
-  return order.lines.map((l) => `- ${l.name}${l.size ? ` (${l.size})` : ''} x${l.quantity}`);
+  return order.lines.map((l) => `- ${itemLabel(l)} x${l.quantity}`);
 }
 
 function firstName(order: Order) {

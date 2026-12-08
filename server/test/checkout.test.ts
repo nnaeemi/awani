@@ -1,16 +1,29 @@
 import { describe, expect, it } from 'vitest';
-import { CATALOG_ITEMS } from '../src/catalog.generated.js';
-import { checkBag, checkoutParams, compactItems } from '../src/checkout.js';
+import { CATALOG_ITEMS, type CatalogItem } from '../src/catalog.generated.js';
+import { checkBag, checkoutParams, compactItems, type CheckedLine } from '../src/checkout.js';
 import { CATALOG as SITE_CATALOG } from '../../src/data/catalog.js';
-import { CATALOG, config, item, paidSession, signedEvent, SITE, start } from './helpers.js';
+import { CATALOG, config, item, KIMONO, madeToOrderSession, paidSession, signedEvent, SITE, start } from './helpers.js';
 
 const poncho = { sku: 'AWANI-PONCHO-V1', size: 'One Size', quantity: 1 };
 const pants = { sku: 'AWANI-PANTS-V1', size: 'Medium (Waist 28-31)', quantity: 2 };
+const kimono = { sku: 'AWANI-KIMONO', size: 'One Size', quantity: 1, garmentColor: 'Oat', weaveColor: 'Sand' };
 
 describe('the server catalog', () => {
   it('matches src/data/catalog.ts (run the sync script if this fails)', () => {
-    const fromSite = SITE_CATALOG.flatMap((p) => p.variants.map((v) => ({ sku: v.sku, unitAmount: v.price, sizes: p.sizes, name: v.variantName })));
-    expect(CATALOG_ITEMS.map(({ sku, unitAmount, sizes, name }) => ({ sku, unitAmount, sizes, name }))).toEqual(fromSite);
+    const fromSite = SITE_CATALOG.flatMap((p): Pick<CatalogItem, 'sku' | 'unitAmount' | 'sizes' | 'name' | 'colors'>[] => {
+      const m = p.madeToOrder;
+      if (m) {
+        const colors = { garment: m.garmentColors, weave: m.weaveColors, confirmed: m.colorsConfirmed };
+        return [{ sku: p.sku, unitAmount: m.price, sizes: p.sizes, name: p.name, colors }];
+      }
+      return p.variants.map((v) => ({ sku: v.sku, unitAmount: v.price, sizes: p.sizes, name: v.variantName, colors: null }));
+    });
+    expect(CATALOG_ITEMS.map(({ sku, unitAmount, sizes, name, colors }) => ({ sku, unitAmount, sizes, name, colors }))).toEqual(fromSite);
+  });
+
+  it('sells Poncho and Kimono made to order, and Pants and Leather by option', () => {
+    expect(CATALOG_ITEMS.filter((i) => i.colors).map((i) => i.sku)).toEqual(['AWANI-PONCHO', 'AWANI-KIMONO']);
+    expect(CATALOG_ITEMS.filter((i) => !i.colors).every((i) => /^AWANI-(PANTS|LEATHER)-V\d$/.test(i.sku))).toBe(true);
   });
 
   it('keeps the prices Neema set', () => {
@@ -63,6 +76,82 @@ describe('bag checks', () => {
   });
 });
 
+describe('made-to-order pieces', () => {
+  it('records the two colors chosen', () => {
+    const r = checkBag({ items: [kimono] }, CATALOG, 'test');
+    expect(r.kind === 'ok' && r.lines[0].colors).toEqual({ garment: 'Oat', weave: 'Sand' });
+  });
+
+  it('needs both colors, each from its own list', () => {
+    const { garmentColor: _g, ...noGarment } = kimono;
+    const missing = checkBag({ items: [noGarment] }, CATALOG, 'test');
+    expect(missing.kind === 'invalid' && missing.message).toMatch(/choose a garment color and a weave color for the kimono/);
+    expect(checkBag({ items: [{ ...kimono, weaveColor: '' }] }, CATALOG, 'test').kind).toBe('invalid');
+    expect(checkBag({ items: [{ ...kimono, garmentColor: 'Purple' }] }, CATALOG, 'test').kind).toBe('invalid');
+    // A garment color is not a weave color.
+    expect(checkBag({ items: [{ ...kimono, weaveColor: 'Oat' }] }, CATALOG, 'test').kind).toBe('invalid');
+  });
+
+  it('ignores colors sent for a piece sold by option', () => {
+    const r = checkBag({ items: [{ ...poncho, garmentColor: 'Oat', weaveColor: 'Sand' }] }, CATALOG, 'test');
+    expect(r.kind === 'ok' && r.lines[0].colors).toBeNull();
+  });
+
+  it('keeps different colors apart and adds up the same colors', () => {
+    const r = checkBag({ items: [kimono, { ...kimono, garmentColor: 'Ivory' }, { ...kimono, quantity: 2 }] }, CATALOG, 'test');
+    expect(r.kind === 'ok' && r.lines.map((l) => [l.colors?.garment, l.quantity])).toEqual([['Oat', 3], ['Ivory', 1]]);
+  });
+
+  it('refuses a live sale until the weavers confirm the colors', () => {
+    expect(checkBag({ items: [kimono] }, CATALOG, 'live')).toEqual({ kind: 'not_ready', skus: ['AWANI-KIMONO'] });
+    const confirmed = [{ ...KIMONO, colors: { ...KIMONO.colors!, confirmed: true } }];
+    expect(checkBag({ items: [kimono] }, confirmed, 'live').kind).toBe('ok');
+  });
+});
+
+describe('Stripe checkout for made-to-order pieces', () => {
+  const r = checkBag({ items: [kimono, { ...kimono, garmentColor: 'Ivory', weaveColor: 'Brown' }, pants] }, CATALOG, 'test');
+  if (r.kind !== 'ok') throw new Error('bag should be ok');
+  const params = checkoutParams(r.lines, 'https://awani.earth');
+  const note = () => {
+    const submit = params.custom_text?.submit;
+    return submit && typeof submit === 'object' ? submit.message : '';
+  };
+
+  it('puts the same garment on one Stripe line, whatever the colors', () => {
+    expect(params.line_items).toEqual([{ price: 'price_test_AWANI-KIMONO', quantity: 2 }, { price: 'price_test_AWANI-PANTS-V1', quantity: 2 }]);
+  });
+
+  it('records every bag line, with colors, in the order metadata', () => {
+    expect(params.metadata).toMatchObject({
+      line_1: 'AWANI-KIMONO|One Size|Oat|Sand|1',
+      line_2: 'AWANI-KIMONO|One Size|Ivory|Brown|1',
+      line_3: 'AWANI-PANTS-V1|Medium (Waist 28-31)|||2',
+      items: 'KIMONO/One Size/Oat+Sand x1; KIMONO/One Size/Ivory+Brown x1; PANTS-V1/Medium (Waist 28-31) x2',
+    });
+  });
+
+  it('shows the colors on the payment page, before the care note', () => {
+    expect(note()).toMatch(/^Your colors: Kimono, Oat with a Sand weave\. Kimono, Ivory with a Brown weave\. Made by hand/);
+    expect(note()).not.toContain('—');
+  });
+
+  it('stays within Stripe limits with a full bag', () => {
+    const full: CheckedLine[] = Array.from({ length: 10 }, () => ({
+      item: KIMONO,
+      priceId: 'price_test_AWANI-KIMONO',
+      size: 'One Size',
+      quantity: 1,
+      colors: { garment: 'Chestnut', weave: 'Charcoal' },
+    }));
+    const p = checkoutParams(full, 'https://awani.earth');
+    const submit = p.custom_text?.submit;
+    expect(submit && typeof submit === 'object' ? submit.message.length : 0).toBeLessThanOrEqual(1200);
+    expect(Object.keys(p.metadata ?? {}).length).toBeLessThanOrEqual(50);
+    expect(Object.values(p.metadata ?? {}).every((v) => String(v).length <= 500)).toBe(true);
+  });
+});
+
 describe('Stripe checkout settings', () => {
   const r = checkBag({ items: [poncho, pants] }, CATALOG, 'test');
   if (r.kind !== 'ok') throw new Error('bag should be ok');
@@ -82,7 +171,7 @@ describe('Stripe checkout settings', () => {
   it('labels the payment and keeps metadata short', () => {
     expect(params.payment_intent_data?.description).toBe('AWANI order');
     expect(params.metadata?.items).toBe('PONCHO-V1/One Size x1; PANTS-V1/Medium (Waist 28-31) x2');
-    const many = Array.from({ length: 40 }, () => ({ item: item('AWANI-SOMETHING-LONG-V1', { sizes: ['A very long size name indeed'] }), size: 'A very long size name indeed', quantity: 5 }));
+    const many = Array.from({ length: 40 }, () => ({ item: item('AWANI-SOMETHING-LONG-V1', { sizes: ['A very long size name indeed'] }), size: 'A very long size name indeed', quantity: 5, colors: null }));
     expect(compactItems(many).length).toBeLessThanOrEqual(500);
   });
 
@@ -167,6 +256,17 @@ describe('GET /checkout/session/:id', () => {
       ],
     });
     expect(JSON.stringify(body)).not.toMatch(/ana@|Main St|555/);
+  });
+
+  it('includes the colors of made-to-order pieces', async () => {
+    const { base, stripe } = await start();
+    stripe.sessions.set('cs_test_abcdefghij123', madeToOrderSession());
+    const body = await (await fetch(`${base}/checkout/session/cs_test_abcdefghij123`)).json();
+    expect(body.items).toEqual([
+      { name: 'Kimono', size: 'One Size', quantity: 1, amount: 36000, garmentColor: 'Oat', weaveColor: 'Sand' },
+      { name: 'Kimono', size: 'One Size', quantity: 1, amount: 36000, garmentColor: 'Ivory', weaveColor: 'Brown' },
+      { name: 'Pants - Option 1', size: 'Medium (Waist 28-31)', quantity: 1, amount: 15000 },
+    ]);
   });
 
   it('refuses odd IDs and unknown sessions', async () => {

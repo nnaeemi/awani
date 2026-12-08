@@ -7,6 +7,12 @@ export const CHECKOUT_NOTE =
   'Made by hand in the Sacred Valley of Peru. Shipping is included in the price. ' +
   'Care: hand wash only, in cool water with natural shampoo. Lay flat to dry, out of the sun.';
 
+/** A made-to-order piece's colors, e.g. "Ivory with a Sand weave". The site uses the same words (src/data/catalog.ts). */
+export const colorsText = (garment: string, weave: string) => `${garment} with a ${weave} weave`;
+
+/** Starts the list of chosen colors on the Stripe payment page, before CHECKOUT_NOTE. */
+export const YOUR_COLORS = 'Your colors:';
+
 /** Full care instructions for the confirmation email (same words as the site's care section). */
 export const CARE = {
   heading: 'Caring for your alpaca',

@@ -35,15 +35,26 @@ export function item(sku: string, overrides: Partial<CatalogItem> = {}): Catalog
     unitAmount: 32400,
     currency: 'usd',
     image: '/images/poncho1.jpg',
+    colors: null,
     prices: { test: `price_test_${sku}`, live: null },
     ...overrides,
   };
 }
 
+/** Made to order, with a live price but colors not yet confirmed. */
+export const KIMONO = item('AWANI-KIMONO', {
+  product: 'Kimono',
+  name: 'Kimono',
+  unitAmount: 36000,
+  colors: { garment: ['Oat', 'Ivory'], weave: ['Sand', 'Brown'], confirmed: false },
+  prices: { test: 'price_test_AWANI-KIMONO', live: 'price_live_AWANI-KIMONO' },
+});
+
 export const CATALOG: CatalogItem[] = [
   item('AWANI-PONCHO-V1'),
   item('AWANI-PANTS-V1', { product: 'Pants', name: 'Pants - Option 1', sizes: ['Medium (Waist 28-31)'], unitAmount: 15000 }),
   item('AWANI-KIMONO-V9', { product: 'Kimono', prices: { test: null, live: null } }),
+  KIMONO,
 ];
 
 const signer = new Stripe('sk_test_fake');
@@ -92,6 +103,38 @@ export function paidSession(overrides: Partial<CheckoutSession> = {}): CheckoutS
     },
     ...overrides,
   } as unknown as CheckoutSession;
+}
+
+/** Two kimonos in different colors (one Stripe line of 2) and one pants, as checkout.ts records them. */
+export function madeToOrderSession(overrides: Partial<CheckoutSession> = {}): CheckoutSession {
+  return paidSession({
+    amount_total: 87000,
+    metadata: {
+      source: 'awani.earth',
+      items: 'KIMONO/One Size/Oat+Sand x1; KIMONO/One Size/Ivory+Brown x1; PANTS-V1/Medium (Waist 28-31) x1',
+      line_1: 'AWANI-KIMONO|One Size|Oat|Sand|1',
+      line_2: 'AWANI-KIMONO|One Size|Ivory|Brown|1',
+      line_3: 'AWANI-PANTS-V1|Medium (Waist 28-31)|||1',
+    },
+    line_items: {
+      object: 'list',
+      data: [
+        {
+          description: 'Kimono',
+          quantity: 2,
+          amount_total: 72000,
+          price: { product: { name: 'Kimono', metadata: { sku: 'AWANI-KIMONO', size: 'One Size' } } },
+        },
+        {
+          description: 'Pants - Option 1',
+          quantity: 1,
+          amount_total: 15000,
+          price: { product: { name: 'Pants - Option 1', metadata: { sku: 'AWANI-PANTS-V1', size: 'Medium (Waist 28-31)' } } },
+        },
+      ],
+    },
+    ...overrides,
+  } as unknown as Partial<CheckoutSession>);
 }
 
 export interface FakeStripe extends Payments {

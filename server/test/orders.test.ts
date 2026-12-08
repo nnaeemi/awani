@@ -1,8 +1,50 @@
 import { describe, expect, it } from 'vitest';
 import { confirmationEmail, money, orderAlertEmail, orderFromSession } from '../src/orders.js';
-import { paidSession } from './helpers.js';
+import { madeToOrderSession, paidSession } from './helpers.js';
 
 const order = orderFromSession(paidSession());
+const made = orderFromSession(madeToOrderSession());
+
+describe('made-to-order lines', () => {
+  it('splits Stripe lines back into the bag lines, with colors and amounts', () => {
+    expect(made.linesMismatch).toBe(false);
+    expect(made.lines.map((l) => [l.sku, l.quantity, l.amount, l.colors])).toEqual([
+      ['AWANI-KIMONO', 1, 36000, { garment: 'Oat', weave: 'Sand' }],
+      ['AWANI-KIMONO', 1, 36000, { garment: 'Ivory', weave: 'Brown' }],
+      ['AWANI-PANTS-V1', 1, 15000, undefined],
+    ]);
+    expect(made.total).toBe(87000);
+  });
+
+  it('keeps an order from before colors as it was', () => {
+    expect(order.linesMismatch).toBe(false);
+    expect(order.lines.every((l) => l.colors === undefined)).toBe(true);
+  });
+
+  it('trusts Stripe and flags the order when the record disagrees', () => {
+    const tooMany = madeToOrderSession();
+    tooMany.metadata!.line_1 = 'AWANI-KIMONO|One Size|Oat|Sand|2';
+    const unknown = madeToOrderSession();
+    unknown.metadata!.line_4 = 'AWANI-PONCHO|One Size|Ivory|Sand|1';
+    for (const session of [tooMany, unknown]) {
+      const o = orderFromSession(session);
+      expect(o.linesMismatch).toBe(true);
+      expect(o.lines.map((l) => [l.sku, l.quantity, l.amount])).toEqual([['AWANI-KIMONO', 2, 72000], ['AWANI-PANTS-V1', 1, 15000]]);
+      expect(orderAlertEmail(o, 'orders@example.com', 'a@example.com').text).toMatch(/^CHECK THIS ORDER/);
+    }
+  });
+
+  it('shows the colors in the confirmation and the alert', () => {
+    const mail = confirmationEmail(made, 'AWANI <hello@example.com>', 'inbox@example.com');
+    expect(mail.text).toContain('- Kimono, Oat with a Sand weave (One Size) x1: $360');
+    expect(mail.text).toContain('- Kimono, Ivory with a Brown weave (One Size) x1: $360');
+    expect(mail.text).toContain('- Pants - Option 1 (Medium (Waist 28-31)) x1: $150');
+    expect(mail.html).toContain('Kimono, Oat with a Sand weave (One Size) x1: $360');
+    const alert = orderAlertEmail(made, 'orders@example.com', 'a@example.com');
+    expect(alert.text).toContain('Kimono, Ivory with a Brown weave (One Size) x1: $360 [AWANI-KIMONO]');
+    expect(alert.text).not.toContain('CHECK THIS ORDER');
+  });
+});
 
 describe('orders from Stripe', () => {
   it('reads lines, customer and address from the session', () => {
