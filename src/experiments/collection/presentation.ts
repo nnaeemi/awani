@@ -1,7 +1,7 @@
 // =============================================================================
 // WEAVE-TO-WORN PRESENTATION DATA (experiment)
 // =============================================================================
-// How each photo is framed in /collection-experiment. Prices, names, sizes and
+// How each photo is framed on the garment pages (home page, page 2). Prices, names, sizes and
 // SKUs come from src/data/catalog.ts; this file only says where the camera
 // looks. Keyed by variant SKU, so a piece keeps its framing if the catalog
 // order changes. "Option N" on screen matches the shop, the bag and checkout.

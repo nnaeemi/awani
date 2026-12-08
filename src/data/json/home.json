@@ -29,16 +29,13 @@
             "updatedAt": "2025-01-27T00:00:00.000Z"
           },
           {
-            "id": "products-ponchos-kimonos",
-            "type": "products",
+            "id": "collection-ponchos-kimonos",
+            "type": "collection",
             "title": "Ponchos and Kimonos",
-            "content": "Handcrafted ponchos and kimono pieces featuring rare shalina weavings. Each is entirely unique, showcasing traditional Peruvian weaving techniques passed down through generations. These are collector pieces.",
-            "metadata": {
-              "columns": 2,
-              "category": "Ponchos and Kimonos"
-            },
-            "createdAt": "2025-01-27T00:00:00.000Z",
-            "updatedAt": "2025-01-27T00:00:00.000Z"
+            "content": "",
+            "fullWidth": true,
+            "createdAt": "2026-12-08T00:00:00.000Z",
+            "updatedAt": "2026-12-08T00:00:00.000Z"
           },
           {
             "id": "products-pants-accessories",

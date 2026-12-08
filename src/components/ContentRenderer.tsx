@@ -12,6 +12,7 @@ import {
   ContactFormSection,
   StorybookHero,
   TwoColumnSection,
+  CollectionSection,
 } from '@/components/ContentComponents';
 
 interface ContentRendererProps {
@@ -40,6 +41,9 @@ export const ContentRenderer: React.FC<ContentRendererProps> = ({ components }) 
         break;
       case 'products':
         componentElement = <ProductsSection key={component.id} component={component} />;
+        break;
+      case 'collection':
+        componentElement = <CollectionSection key={component.id} />;
         break;
       case 'faq':
         componentElement = <FAQSection key={component.id} component={component} />;

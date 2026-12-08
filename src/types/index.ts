@@ -253,6 +253,7 @@ export type ContentType =
   | 'timeline'
   | 'pricing'
   | 'products'
+  | 'collection'
   | 'faq'
   | 'team'
   | 'logo-cloud'

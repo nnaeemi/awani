@@ -11,3 +11,4 @@ export { FAQSection } from './FAQSection';
 export { ContactFormSection } from './ContactFormSection';
 export { StorybookHero } from './StorybookHero';
 export { TwoColumnSection } from './TwoColumnSection';
+export { CollectionSection } from './CollectionSection';
