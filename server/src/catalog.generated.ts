@@ -45,7 +45,7 @@ export const CATALOG_ITEMS: CatalogItem[] = [
       "confirmed": false
     },
     "prices": {
-      "test": null,
+      "test": "price_1UkTjGBA76z724QSz4EgHtgZ",
       "live": null
     }
   },
@@ -74,7 +74,7 @@ export const CATALOG_ITEMS: CatalogItem[] = [
       "confirmed": false
     },
     "prices": {
-      "test": null,
+      "test": "price_1UkTjIBA76z724QSntM6Msd7",
       "live": null
     }
   },
