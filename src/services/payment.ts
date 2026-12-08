@@ -13,7 +13,7 @@ export interface CheckoutSummary {
   paid: boolean;
   total: number; // US cents
   currency: string;
-  items: { name: string; size: string; quantity: number; amount: number; garmentColor?: string; weaveColor?: string }[];
+  items: { name: string; size: string; quantity: number; amount: number; garmentColor?: string }[];
 }
 
 /** A problem the customer can act on, with words safe to show them. */
@@ -29,7 +29,7 @@ export async function startCheckout(items: ShoppingBagItem[]): Promise<string> {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        items: items.map(({ sku, size, quantity, garmentColor, weaveColor }) => ({ sku, size, quantity, garmentColor, weaveColor })),
+        items: items.map(({ sku, size, quantity, garmentColor }) => ({ sku, size, quantity, garmentColor })),
       }),
     });
   } catch {

@@ -559,27 +559,20 @@ function GarmentView({ startProduct, startPiece, startDistance, onCover }: Garme
 }
 
 // -----------------------------------------------------------------------------
-// Buying: the photos are past pieces, so the customer picks the two colors for
-// a new one. Same item in the bag as the shop cards (see MadeToOrder.tsx).
+// Buying: the photos are past pieces, so the customer picks the color for a
+// new one. Same item in the bag as the shop cards (see MadeToOrder.tsx).
 
 function GarmentBuy({ product }: { product: Product }) {
-  const { made, garmentColor, setGarmentColor, weaveColor, setWeaveColor, addToBag } = useMadeToOrder(product);
+  const { made, garmentColor, setGarmentColor, addToBag } = useMadeToOrder(product);
   if (!made) return null;
   return (
     <div className="weave-exp__buy">
       <ColorChoice
         className="weave-exp__colors"
-        label="Garment color"
+        label="Color"
         options={made.garmentColors}
         value={garmentColor}
         onChange={setGarmentColor}
-      />
-      <ColorChoice
-        className="weave-exp__colors"
-        label="Weave color"
-        options={made.weaveColors}
-        value={weaveColor}
-        onChange={setWeaveColor}
       />
       <button type="button" className="weave-exp__add" onClick={addToBag}>
         Add to bag / {formatPrice(made.price)}

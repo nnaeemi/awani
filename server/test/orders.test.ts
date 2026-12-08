@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { confirmationEmail, money, orderAlertEmail, orderFromSession } from '../src/orders.js';
+import { confirmationEmail, money, orderAlertEmail, orderFromSession, recordedLines } from '../src/orders.js';
 import { madeToOrderSession, paidSession } from './helpers.js';
 
 const order = orderFromSession(paidSession());
@@ -9,11 +9,15 @@ describe('made-to-order lines', () => {
   it('splits Stripe lines back into the bag lines, with colors and amounts', () => {
     expect(made.linesMismatch).toBe(false);
     expect(made.lines.map((l) => [l.sku, l.quantity, l.amount, l.colors])).toEqual([
-      ['AWANI-KIMONO', 1, 36000, { garment: 'Oat', weave: 'Sand' }],
-      ['AWANI-KIMONO', 1, 36000, { garment: 'Ivory', weave: 'Brown' }],
+      ['AWANI-KIMONO', 1, 36000, { garment: 'Oat' }],
+      ['AWANI-KIMONO', 1, 36000, { garment: 'Ivory' }],
       ['AWANI-PANTS-V1', 1, 15000, undefined],
     ]);
     expect(made.total).toBe(87000);
+  });
+
+  it('still reads test orders from when a weave color was chosen too', () => {
+    expect(recordedLines({ line_1: 'AWANI-KIMONO|One Size|Oat|Sand|1' })).toEqual([{ sku: 'AWANI-KIMONO', size: 'One Size', quantity: 1, colors: { garment: 'Oat' } }]);
   });
 
   it('keeps an order from before colors as it was', () => {
@@ -36,12 +40,12 @@ describe('made-to-order lines', () => {
 
   it('shows the colors in the confirmation and the alert', () => {
     const mail = confirmationEmail(made, 'AWANI <hello@example.com>', 'inbox@example.com');
-    expect(mail.text).toContain('- Kimono, Oat with a Sand weave (One Size) x1: $360');
-    expect(mail.text).toContain('- Kimono, Ivory with a Brown weave (One Size) x1: $360');
+    expect(mail.text).toContain('- Kimono, Oat (One Size) x1: $360');
+    expect(mail.text).toContain('- Kimono, Ivory (One Size) x1: $360');
     expect(mail.text).toContain('- Pants - Option 1 (Medium (Waist 28-31)) x1: $150');
-    expect(mail.html).toContain('Kimono, Oat with a Sand weave (One Size) x1: $360');
+    expect(mail.html).toContain('Kimono, Oat (One Size) x1: $360');
     const alert = orderAlertEmail(made, 'orders@example.com', 'a@example.com');
-    expect(alert.text).toContain('Kimono, Ivory with a Brown weave (One Size) x1: $360 [AWANI-KIMONO]');
+    expect(alert.text).toContain('Kimono, Ivory (One Size) x1: $360 [AWANI-KIMONO]');
     expect(alert.text).not.toContain('CHECK THIS ORDER');
   });
 });

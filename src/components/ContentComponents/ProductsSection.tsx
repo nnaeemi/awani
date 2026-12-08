@@ -90,8 +90,8 @@ const CatalogProductCard: React.FC<{ category: any; product?: Product }> = ({ ca
   const selectedSize = category.sizes?.[0] || '';
   const { addItem, openBag } = useShoppingBag();
   const toast = useToast();
-  // Made to order: the photos are past pieces, and the customer chooses two colors.
-  const { made, garmentColor, setGarmentColor, weaveColor, setWeaveColor, addToBag } = useMadeToOrder(product);
+  // Made to order: the photos are past pieces, and the customer chooses the color.
+  const { made, garmentColor, setGarmentColor, addToBag } = useMadeToOrder(product);
   
   const products = category.products || [];
   const currentImage = selectedProduct !== null 
@@ -240,10 +240,7 @@ const CatalogProductCard: React.FC<{ category: any; product?: Product }> = ({ ca
         )}
 
         {made && (
-          <>
-            <ColorChoice className={COLOR_CLASS} label="Garment color" options={made.garmentColors} value={garmentColor} onChange={setGarmentColor} />
-            <ColorChoice className={COLOR_CLASS} label="Weave color" options={made.weaveColors} value={weaveColor} onChange={setWeaveColor} />
-          </>
+          <ColorChoice className={COLOR_CLASS} label="Color" options={made.garmentColors} value={garmentColor} onChange={setGarmentColor} />
         )}
         
         {/* Product Features */}

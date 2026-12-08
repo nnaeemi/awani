@@ -5,7 +5,7 @@
 import type Stripe from 'stripe';
 import { escapeHtml, oneLine } from './contact.js';
 import type { Colors } from './checkout.js';
-import { CARE, CONFIRMATION, colorsText } from './copy.js';
+import { CARE, CONFIRMATION } from './copy.js';
 import type { MailMessage } from './mailer.js';
 import type { CheckoutSession } from './payments.js';
 
@@ -54,8 +54,9 @@ interface RecordedLine {
 export function recordedLines(metadata: Record<string, string> | null | undefined): RecordedLine[] | null {
   const lines: RecordedLine[] = [];
   for (let i = 1; metadata?.[`line_${i}`] !== undefined; i++) {
-    const [sku = '', size = '', garment = '', weave = '', qty = ''] = metadata[`line_${i}`]!.split('|');
-    lines.push({ sku, size, quantity: Number(qty), ...(garment && weave ? { colors: { garment, weave } } : {}) });
+    // The fourth field (a weave color, until 2026-12-08) is no longer used.
+    const [sku = '', size = '', garment = '', , qty = ''] = metadata[`line_${i}`]!.split('|');
+    lines.push({ sku, size, quantity: Number(qty), ...(garment ? { colors: { garment } } : {}) });
   }
   return lines.length > 0 ? lines : null;
 }
@@ -160,9 +161,9 @@ export function money(cents: number, currency = 'usd'): string {
   return currency.toLowerCase() === 'usd' ? `$${text}` : `${text} ${currency.toUpperCase()}`;
 }
 
-/** "Poncho, Ivory with a Sand weave (One Size)". */
+/** "Poncho, Onyx (One Size)". */
 export function itemLabel(l: OrderLine): string {
-  return `${l.name}${l.colors ? `, ${colorsText(l.colors.garment, l.colors.weave)}` : ''}${l.size ? ` (${l.size})` : ''}`;
+  return `${l.name}${l.colors ? `, ${l.colors.garment}` : ''}${l.size ? ` (${l.size})` : ''}`;
 }
 
 function lineText(l: OrderLine, currency: string) {

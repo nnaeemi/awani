@@ -215,7 +215,7 @@ export function createApp({ config, mailer, payments, catalog = CATALOG_ITEMS, l
           size: l.size,
           quantity: l.quantity,
           amount: l.amount,
-          ...(l.colors ? { garmentColor: l.colors.garment, weaveColor: l.colors.weave } : {}),
+          ...(l.colors ? { garmentColor: l.colors.garment } : {}),
         })),
       });
     } catch (error) {

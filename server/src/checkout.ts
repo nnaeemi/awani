@@ -3,7 +3,7 @@
 // every price comes from the catalog and Stripe.
 
 import type { CatalogItem, StripeMode } from './catalog.generated.js';
-import { CHECKOUT_NOTE, YOUR_COLORS, colorsText } from './copy.js';
+import { CHECKOUT_NOTE, YOUR_COLORS } from './copy.js';
 import type { CheckoutSessionParams } from './payments.js';
 
 export const BAG_LIMITS = { lines: 10, perLine: 5, total: 10 } as const;
@@ -35,12 +35,11 @@ export interface BagLine {
   size: string;
   quantity: number;
   garmentColor?: string;
-  weaveColor?: string;
 }
 
+/** A made-to-order piece's chosen color. AWANI pairs the shalina itself. */
 export interface Colors {
   garment: string;
-  weave: string;
 }
 
 export interface CheckedLine {
@@ -77,19 +76,18 @@ export function checkBag(body: unknown, catalog: CatalogItem[], mode: StripeMode
     let colors: Colors | null = null;
     if (item.colors) {
       const garment = text(line.garmentColor);
-      const weave = text(line.weaveColor);
-      if (!garment || !weave) {
-        return { kind: 'invalid', message: `Please choose a garment color and a weave color for the ${item.product.toLowerCase()}.` };
+      if (!garment) {
+        return { kind: 'invalid', message: `Please choose a color for the ${item.product.toLowerCase()}.` };
       }
-      if (!item.colors.garment.includes(garment) || !item.colors.weave.includes(weave)) {
-        return { kind: 'invalid', message: `One of the colors chosen for the ${item.product.toLowerCase()} is no longer available. Please remove it from your bag and choose again.` };
+      if (!item.colors.garment.includes(garment)) {
+        return { kind: 'invalid', message: `The color chosen for the ${item.product.toLowerCase()} is no longer available. Please remove it from your bag and choose again.` };
       }
-      colors = { garment, weave };
+      colors = { garment };
     }
     if (typeof quantity !== 'number' || !Number.isInteger(quantity) || quantity < 1) {
       return { kind: 'invalid', message: 'Please check the quantities in your bag.' };
     }
-    const key = [sku, size, colors?.garment ?? '', colors?.weave ?? ''].join('|');
+    const key = [sku, size, colors?.garment ?? ''].join('|');
     const total = (merged.get(key)?.quantity ?? 0) + quantity;
     if (total > BAG_LIMITS.perLine) {
       return { kind: 'invalid', message: `You can order up to ${BAG_LIMITS.perLine} of each piece online. For more, please write to us.` };
@@ -101,7 +99,7 @@ export function checkBag(body: unknown, catalog: CatalogItem[], mode: StripeMode
   if (lines.reduce((n, l) => n + l.quantity, 0) > BAG_LIMITS.total) {
     return { kind: 'invalid', message: `You can order up to ${BAG_LIMITS.total} pieces at once online. For more, please write to us.` };
   }
-  // A live sale needs a live price and, when made to order, colors the weavers have confirmed.
+  // A live sale needs a live price and, when made to order, a confirmed color list.
   const notReady = (item: CatalogItem) => !item.prices[mode] || (mode === 'live' && item.colors !== null && !item.colors.confirmed);
   const missing = [...new Set(lines.filter((l) => notReady(l.item)).map((l) => l.item.sku))];
   if (missing.length > 0) return { kind: 'not_ready', skus: missing };
@@ -110,10 +108,10 @@ export function checkBag(body: unknown, catalog: CatalogItem[], mode: StripeMode
 
 type LineDetail = Pick<CheckedLine, 'item' | 'size' | 'quantity' | 'colors'>;
 
-/** Short SKU, size and colors per line, e.g. "PONCHO/One Size/Ivory+Sand x1; PANTS-V1/Medium (Waist 28-31) x2". */
+/** Short SKU, size and color per line, e.g. "PONCHO/One Size/Onyx x1; PANTS-V1/Medium (Waist 28-31) x2". */
 export function compactItems(lines: LineDetail[]): string {
   const text = lines
-    .map((l) => `${l.item.sku.replace(/^AWANI-/, '')}/${l.size}${l.colors ? `/${l.colors.garment}+${l.colors.weave}` : ''} x${l.quantity}`)
+    .map((l) => `${l.item.sku.replace(/^AWANI-/, '')}/${l.size}${l.colors ? `/${l.colors.garment}` : ''} x${l.quantity}`)
     .join('; ');
   // Stripe metadata values hold up to 500 characters.
   return text.length <= 500 ? text : `${text.slice(0, 497)}...`;
@@ -121,20 +119,22 @@ export function compactItems(lines: LineDetail[]): string {
 
 /**
  * The order's own record of each bag line, which Stripe's line items can't
- * hold: "line_1" = "AWANI-PONCHO|One Size|Ivory|Sand|1". The server writes
- * these, never the browser, and orders.ts reads them back.
+ * hold: "line_1" = "AWANI-PONCHO|One Size|Onyx||1". The fourth field held a
+ * weave color until 2026-12-08 and is kept empty, so older test orders still
+ * read the same way. The server writes these, never the browser, and orders.ts
+ * reads them back.
  */
 export function lineMetadata(lines: LineDetail[]): Record<string, string> {
   return Object.fromEntries(
-    lines.map((l, i) => [`line_${i + 1}`, [l.item.sku, l.size, l.colors?.garment ?? '', l.colors?.weave ?? '', l.quantity].join('|')]),
+    lines.map((l, i) => [`line_${i + 1}`, [l.item.sku, l.size, l.colors?.garment ?? '', '', l.quantity].join('|')]),
   );
 }
 
-/** "Your colors: Poncho, Ivory with a Sand weave. Kimono, ... x2." for Stripe's page, or nothing. */
+/** "Your colors: Poncho, Onyx. Kimono, Sage x2." for Stripe's page, or nothing. */
 export function colorsNote(lines: LineDetail[]): string {
   const chosen = lines.filter((l) => l.colors);
   if (chosen.length === 0) return '';
-  const pieces = chosen.map((l) => `${l.item.product}, ${colorsText(l.colors!.garment, l.colors!.weave)}${l.quantity > 1 ? ` x${l.quantity}` : ''}`);
+  const pieces = chosen.map((l) => `${l.item.product}, ${l.colors!.garment}${l.quantity > 1 ? ` x${l.quantity}` : ''}`);
   return `${YOUR_COLORS} ${pieces.join('. ')}.`;
 }
 

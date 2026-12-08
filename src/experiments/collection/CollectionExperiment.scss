@@ -278,26 +278,6 @@
       letter-spacing: 0.08em;
       text-transform: uppercase;
     }
-    .color-options {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .color-option {
-      min-height: 44px;
-      padding: 8px 14px;
-      border: 1px solid var(--line);
-      background: transparent;
-
-      &:hover {
-        border-color: var(--accent);
-      }
-      &[aria-pressed='true'] {
-        border-color: var(--accent);
-        background: var(--accent);
-        color: var(--canvas);
-      }
-    }
   }
   // Doubled class to win over the reset's `.weave-exp button { color: inherit }`
   & &__add {

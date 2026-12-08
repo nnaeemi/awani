@@ -128,8 +128,7 @@ export class ShoppingBagService {
         item.productName === itemData.productName &&
         item.size === itemData.size &&
         item.price === itemData.price &&
-        item.garmentColor === itemData.garmentColor &&
-        item.weaveColor === itemData.weaveColor
+        item.garmentColor === itemData.garmentColor
     );
 
     if (existingIndex !== -1) {

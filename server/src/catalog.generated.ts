@@ -15,7 +15,7 @@ export interface CatalogItem {
   currency: 'usd';
   image: string;
   /** Made to order: the colors a customer can choose. Live checkout needs confirmed colors. */
-  colors: { garment: string[]; weave: string[]; confirmed: boolean } | null;
+  colors: { garment: string[]; confirmed: boolean } | null;
   prices: Record<StripeMode, string | null>;
 }
 
@@ -33,16 +33,18 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     "image": "/images/ponchos.jpg",
     "colors": {
       "garment": [
-        "Ivory",
-        "Charcoal",
-        "Gray"
+        "Mist",
+        "Glacier",
+        "Storm Blue",
+        "Indigo",
+        "Sage",
+        "Rosewood",
+        "Mulberry",
+        "Cacao",
+        "Espresso",
+        "Onyx"
       ],
-      "weave": [
-        "Sand",
-        "Brown",
-        "Charcoal"
-      ],
-      "confirmed": false
+      "confirmed": true
     },
     "prices": {
       "test": "price_1UkTjGBA76z724QSz4EgHtgZ",
@@ -62,16 +64,18 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     "image": "/images/kimonos.jpg",
     "colors": {
       "garment": [
-        "Oat",
-        "Chestnut",
-        "Ivory"
+        "Mist",
+        "Glacier",
+        "Storm Blue",
+        "Indigo",
+        "Sage",
+        "Rosewood",
+        "Mulberry",
+        "Cacao",
+        "Espresso",
+        "Onyx"
       ],
-      "weave": [
-        "Sand",
-        "Brown",
-        "Charcoal"
-      ],
-      "confirmed": false
+      "confirmed": true
     },
     "prices": {
       "test": "price_1UkTjIBA76z724QSntM6Msd7",

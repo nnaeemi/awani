@@ -6,14 +6,14 @@ import { CATALOG, config, item, KIMONO, madeToOrderSession, paidSession, signedE
 
 const poncho = { sku: 'AWANI-PONCHO-V1', size: 'One Size', quantity: 1 };
 const pants = { sku: 'AWANI-PANTS-V1', size: 'Medium (Waist 28-31)', quantity: 2 };
-const kimono = { sku: 'AWANI-KIMONO', size: 'One Size', quantity: 1, garmentColor: 'Oat', weaveColor: 'Sand' };
+const kimono = { sku: 'AWANI-KIMONO', size: 'One Size', quantity: 1, garmentColor: 'Oat' };
 
 describe('the server catalog', () => {
   it('matches src/data/catalog.ts (run the sync script if this fails)', () => {
     const fromSite = SITE_CATALOG.flatMap((p): Pick<CatalogItem, 'sku' | 'unitAmount' | 'sizes' | 'name' | 'colors'>[] => {
       const m = p.madeToOrder;
       if (m) {
-        const colors = { garment: m.garmentColors, weave: m.weaveColors, confirmed: m.colorsConfirmed };
+        const colors = { garment: m.garmentColors, confirmed: m.colorsConfirmed };
         return [{ sku: p.sku, unitAmount: m.price, sizes: p.sizes, name: p.name, colors }];
       }
       return p.variants.map((v) => ({ sku: v.sku, unitAmount: v.price, sizes: p.sizes, name: v.variantName, colors: null }));
@@ -77,23 +77,26 @@ describe('bag checks', () => {
 });
 
 describe('made-to-order pieces', () => {
-  it('records the two colors chosen', () => {
+  it('records the color chosen', () => {
     const r = checkBag({ items: [kimono] }, CATALOG, 'test');
-    expect(r.kind === 'ok' && r.lines[0].colors).toEqual({ garment: 'Oat', weave: 'Sand' });
+    expect(r.kind === 'ok' && r.lines[0].colors).toEqual({ garment: 'Oat' });
   });
 
-  it('needs both colors, each from its own list', () => {
-    const { garmentColor: _g, ...noGarment } = kimono;
-    const missing = checkBag({ items: [noGarment] }, CATALOG, 'test');
-    expect(missing.kind === 'invalid' && missing.message).toMatch(/choose a garment color and a weave color for the kimono/);
-    expect(checkBag({ items: [{ ...kimono, weaveColor: '' }] }, CATALOG, 'test').kind).toBe('invalid');
+  it('needs a color from the list', () => {
+    const { garmentColor: _g, ...noColor } = kimono;
+    const missing = checkBag({ items: [noColor] }, CATALOG, 'test');
+    expect(missing.kind === 'invalid' && missing.message).toMatch(/choose a color for the kimono/);
+    expect(checkBag({ items: [{ ...kimono, garmentColor: '' }] }, CATALOG, 'test').kind).toBe('invalid');
     expect(checkBag({ items: [{ ...kimono, garmentColor: 'Purple' }] }, CATALOG, 'test').kind).toBe('invalid');
-    // A garment color is not a weave color.
-    expect(checkBag({ items: [{ ...kimono, weaveColor: 'Oat' }] }, CATALOG, 'test').kind).toBe('invalid');
+  });
+
+  it('ignores a weave color sent by an older page', () => {
+    const r = checkBag({ items: [{ ...kimono, weaveColor: 'Sand' }] }, CATALOG, 'test');
+    expect(r.kind === 'ok' && r.lines[0].colors).toEqual({ garment: 'Oat' });
   });
 
   it('ignores colors sent for a piece sold by option', () => {
-    const r = checkBag({ items: [{ ...poncho, garmentColor: 'Oat', weaveColor: 'Sand' }] }, CATALOG, 'test');
+    const r = checkBag({ items: [{ ...poncho, garmentColor: 'Oat' }] }, CATALOG, 'test');
     expect(r.kind === 'ok' && r.lines[0].colors).toBeNull();
   });
 
@@ -102,7 +105,7 @@ describe('made-to-order pieces', () => {
     expect(r.kind === 'ok' && r.lines.map((l) => [l.colors?.garment, l.quantity])).toEqual([['Oat', 3], ['Ivory', 1]]);
   });
 
-  it('refuses a live sale until the weavers confirm the colors', () => {
+  it('refuses a live sale until the colors are confirmed', () => {
     expect(checkBag({ items: [kimono] }, CATALOG, 'live')).toEqual({ kind: 'not_ready', skus: ['AWANI-KIMONO'] });
     const confirmed = [{ ...KIMONO, colors: { ...KIMONO.colors!, confirmed: true } }];
     expect(checkBag({ items: [kimono] }, confirmed, 'live').kind).toBe('ok');
@@ -110,7 +113,7 @@ describe('made-to-order pieces', () => {
 });
 
 describe('Stripe checkout for made-to-order pieces', () => {
-  const r = checkBag({ items: [kimono, { ...kimono, garmentColor: 'Ivory', weaveColor: 'Brown' }, pants] }, CATALOG, 'test');
+  const r = checkBag({ items: [kimono, { ...kimono, garmentColor: 'Ivory' }, pants] }, CATALOG, 'test');
   if (r.kind !== 'ok') throw new Error('bag should be ok');
   const params = checkoutParams(r.lines, 'https://awani.earth');
   const note = () => {
@@ -124,15 +127,15 @@ describe('Stripe checkout for made-to-order pieces', () => {
 
   it('records every bag line, with colors, in the order metadata', () => {
     expect(params.metadata).toMatchObject({
-      line_1: 'AWANI-KIMONO|One Size|Oat|Sand|1',
-      line_2: 'AWANI-KIMONO|One Size|Ivory|Brown|1',
+      line_1: 'AWANI-KIMONO|One Size|Oat||1',
+      line_2: 'AWANI-KIMONO|One Size|Ivory||1',
       line_3: 'AWANI-PANTS-V1|Medium (Waist 28-31)|||2',
-      items: 'KIMONO/One Size/Oat+Sand x1; KIMONO/One Size/Ivory+Brown x1; PANTS-V1/Medium (Waist 28-31) x2',
+      items: 'KIMONO/One Size/Oat x1; KIMONO/One Size/Ivory x1; PANTS-V1/Medium (Waist 28-31) x2',
     });
   });
 
   it('shows the colors on the payment page, before the care note', () => {
-    expect(note()).toMatch(/^Your colors: Kimono, Oat with a Sand weave\. Kimono, Ivory with a Brown weave\. Made by hand/);
+    expect(note()).toMatch(/^Your colors: Kimono, Oat\. Kimono, Ivory\. Made by hand/);
     expect(note()).not.toContain('—');
   });
 
@@ -142,7 +145,7 @@ describe('Stripe checkout for made-to-order pieces', () => {
       priceId: 'price_test_AWANI-KIMONO',
       size: 'One Size',
       quantity: 1,
-      colors: { garment: 'Chestnut', weave: 'Charcoal' },
+      colors: { garment: 'Chestnut' },
     }));
     const p = checkoutParams(full, 'https://awani.earth');
     const submit = p.custom_text?.submit;
@@ -263,8 +266,8 @@ describe('GET /checkout/session/:id', () => {
     stripe.sessions.set('cs_test_abcdefghij123', madeToOrderSession());
     const body = await (await fetch(`${base}/checkout/session/cs_test_abcdefghij123`)).json();
     expect(body.items).toEqual([
-      { name: 'Kimono', size: 'One Size', quantity: 1, amount: 36000, garmentColor: 'Oat', weaveColor: 'Sand' },
-      { name: 'Kimono', size: 'One Size', quantity: 1, amount: 36000, garmentColor: 'Ivory', weaveColor: 'Brown' },
+      { name: 'Kimono', size: 'One Size', quantity: 1, amount: 36000, garmentColor: 'Oat' },
+      { name: 'Kimono', size: 'One Size', quantity: 1, amount: 36000, garmentColor: 'Ivory' },
       { name: 'Pants - Option 1', size: 'Medium (Waist 28-31)', quantity: 1, amount: 15000 },
     ]);
   });

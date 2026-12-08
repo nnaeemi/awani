@@ -43,7 +43,7 @@ function itemsFromCatalog(): CatalogItem[] {
         name: product.name,
         unitAmount: made.price,
         image: product.montageImage,
-        colors: { garment: [...made.garmentColors], weave: [...made.weaveColors], confirmed: made.colorsConfirmed },
+        colors: { garment: [...made.garmentColors], confirmed: made.colorsConfirmed },
         prices: prices(product.sku),
       }];
     }
@@ -77,7 +77,7 @@ export interface CatalogItem {
   currency: 'usd';
   image: string;
   /** Made to order: the colors a customer can choose. Live checkout needs confirmed colors. */
-  colors: { garment: string[]; weave: string[]; confirmed: boolean } | null;
+  colors: { garment: string[]; confirmed: boolean } | null;
   prices: Record<StripeMode, string | null>;
 }
 

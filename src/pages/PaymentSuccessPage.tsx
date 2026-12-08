@@ -9,7 +9,6 @@ import { Button } from '@/components/Button';
 import { SEOHead } from '@/components/SEO';
 import { useShoppingBag } from '@/contexts/ShoppingBagContext';
 import { getCheckoutSummary } from '@/services/payment';
-import { colorsText } from '@/data/catalog';
 
 interface PaymentDetails {
   sessionId: string;
@@ -48,7 +47,7 @@ export const PaymentSuccessPage: React.FC = () => {
           amount,
           items: summary.items
             .map((i) => {
-              const colors = i.garmentColor && i.weaveColor ? ` (${colorsText(i.garmentColor, i.weaveColor)})` : '';
+              const colors = i.garmentColor ? ` (${i.garmentColor})` : '';
               return `${i.name}${colors}${i.quantity > 1 ? ` x${i.quantity}` : ''}`;
             })
             .join(', '),

@@ -12,14 +12,13 @@ export interface ProductVariant {
 
 /**
  * A garment made to order: one SKU (the product's own), and the customer
- * chooses a garment color and a main weave color. The shalina motif can't be
- * chosen.
+ * chooses the garment color. AWANI pairs it with a shalina from what the
+ * weavers have at the time, so the weave can't be chosen.
  */
 export interface MadeToOrder {
   price: number; // US cents
   garmentColors: string[];
-  weaveColors: string[];
-  /** True only once the weavers confirm both lists. Live checkout refuses the garment until then. */
+  /** True once Neema confirms the list. Live checkout refuses the garment until then. */
   colorsConfirmed: boolean;
 }
 

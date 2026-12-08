@@ -14,11 +14,11 @@ describe('CSV export', () => {
   it('has one row per garment line with what is needed to make and pack it', () => {
     const csv = ordersCsv([order()]);
     const [header, ...rows] = csv.trim().split('\r\n');
-    expect(header.split(',')).toEqual(expect.arrayContaining(['Item', 'Garment color', 'Weave color', 'Order total', 'Shipped (tracking)']));
+    expect(header.split(',')).toEqual(expect.arrayContaining(['Item', 'Color', 'Order total', 'Shipped (tracking)']));
     expect(rows).toHaveLength(2);
     expect(rows[0]).toContain('cs_test_abcdefghij123');
-    expect(rows[0]).toContain('Poncho - Option 1,,,One Size,1,AWANI-PONCHO-V1');
-    expect(rows[1]).toContain('Pants - Option 1,,,Medium (Waist 28-31),1,AWANI-PANTS-V1');
+    expect(rows[0]).toContain('Poncho - Option 1,,One Size,1,AWANI-PONCHO-V1');
+    expect(rows[1]).toContain('Pants - Option 1,,Medium (Waist 28-31),1,AWANI-PANTS-V1');
     expect(rows[1]).toContain('1 Main St,Austin,TX,78701,US,$474');
     expect(rows[1]).toContain('https://dashboard.stripe.com/test/payments/pi_test_1');
   });
@@ -26,8 +26,8 @@ describe('CSV export', () => {
   it('lists the colors of made-to-order pieces, one row each', () => {
     const rows = ordersCsv([orderFromSession(madeToOrderSession())]).trim().split('\r\n').slice(1);
     expect(rows).toHaveLength(3);
-    expect(rows[0]).toContain('Kimono,Oat,Sand,One Size,1,AWANI-KIMONO');
-    expect(rows[1]).toContain('Kimono,Ivory,Brown,One Size,1,AWANI-KIMONO');
+    expect(rows[0]).toContain('Kimono,Oat,One Size,1,AWANI-KIMONO');
+    expect(rows[1]).toContain('Kimono,Ivory,One Size,1,AWANI-KIMONO');
     expect(rows.every((r) => r.includes('$870'))).toBe(true);
   });
 

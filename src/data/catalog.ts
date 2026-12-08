@@ -16,12 +16,27 @@ const CARE_INSTRUCTIONS =
 
 /** Shown with the color choices of a made-to-order garment. DRAFT, waiting for Neema's words. */
 export const MADE_TO_ORDER_NOTE =
-  "Made to order. Choose the garment color and the main weave color. Every shalina is different, so the motif can't be chosen.";
+  'Made to order in the color you choose. Our weavers pair it with a hand-woven shalina from what they are weaving now, so every piece is one of a kind.';
 
-/** "Ivory with a Sand weave". The server's emails use the same words (server/src/copy.ts). */
-export function colorsText(garmentColor: string, weaveColor: string): string {
-  return `${garmentColor} with a ${weaveColor} weave`;
-}
+/**
+ * The made-to-order garment colors, confirmed by Neema on 2026-12-08, with the
+ * swatch each color button shows. The hex values are clean screen colors for
+ * the fabrics in Neema's photos, not samples of the (low-resolution) photos.
+ */
+const GARMENT_COLORS = ['Mist', 'Glacier', 'Storm Blue', 'Indigo', 'Sage', 'Rosewood', 'Mulberry', 'Cacao', 'Espresso', 'Onyx'];
+
+export const COLOR_SWATCHES: Record<string, string> = {
+  Mist: '#C3C7CB',
+  Glacier: '#7A8C96',
+  'Storm Blue': '#4C5A78',
+  Indigo: '#2E3456',
+  Sage: '#858B68',
+  Rosewood: '#8C5E5E',
+  Mulberry: '#4A3647',
+  Cacao: '#6B4E3D',
+  Espresso: '#3D2E24',
+  Onyx: '#1E1D1F',
+};
 
 /** Four variants that share a price, named "<Product> - Option N". */
 function variants(baseSku: string, productName: string, price: number, images: string[]) {
@@ -58,12 +73,10 @@ export const CATALOG: Product[] = [
       '/images/poncho3.jpg',
       '/images/poncho4.jpg',
     ]),
-    // Colors are illustrative (from Follow the weave) until the weavers confirm them.
     madeToOrder: {
       price: 32400,
-      garmentColors: ['Ivory', 'Charcoal', 'Gray'],
-      weaveColors: ['Sand', 'Brown', 'Charcoal'],
-      colorsConfirmed: false,
+      garmentColors: [...GARMENT_COLORS],
+      colorsConfirmed: true,
     },
     metadata: {
       material: 'Pure Alpaca Wool',
@@ -95,12 +108,10 @@ export const CATALOG: Product[] = [
       '/images/kimono3.jpg',
       '/images/kimono4.jpg',
     ]),
-    // Colors are illustrative (from Follow the weave) until the weavers confirm them.
     madeToOrder: {
       price: 36000,
-      garmentColors: ['Oat', 'Chestnut', 'Ivory'],
-      weaveColors: ['Sand', 'Brown', 'Charcoal'],
-      colorsConfirmed: false,
+      garmentColors: [...GARMENT_COLORS],
+      colorsConfirmed: true,
     },
     metadata: {
       material: 'Pure Alpaca Wool',

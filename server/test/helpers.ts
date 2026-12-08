@@ -46,7 +46,7 @@ export const KIMONO = item('AWANI-KIMONO', {
   product: 'Kimono',
   name: 'Kimono',
   unitAmount: 36000,
-  colors: { garment: ['Oat', 'Ivory'], weave: ['Sand', 'Brown'], confirmed: false },
+  colors: { garment: ['Oat', 'Ivory'], confirmed: false },
   prices: { test: 'price_test_AWANI-KIMONO', live: 'price_live_AWANI-KIMONO' },
 });
 
@@ -112,8 +112,8 @@ export function madeToOrderSession(overrides: Partial<CheckoutSession> = {}): Ch
     metadata: {
       source: 'awani.earth',
       items: 'KIMONO/One Size/Oat+Sand x1; KIMONO/One Size/Ivory+Brown x1; PANTS-V1/Medium (Waist 28-31) x1',
-      line_1: 'AWANI-KIMONO|One Size|Oat|Sand|1',
-      line_2: 'AWANI-KIMONO|One Size|Ivory|Brown|1',
+      line_1: 'AWANI-KIMONO|One Size|Oat||1',
+      line_2: 'AWANI-KIMONO|One Size|Ivory||1',
       line_3: 'AWANI-PANTS-V1|Medium (Waist 28-31)|||1',
     },
     line_items: {

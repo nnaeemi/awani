@@ -54,15 +54,15 @@ npm run sync-catalog -- --apply   # makes the changes in Stripe
 This creates one Stripe Product per SKU (ID = SKU in lowercase) with one
 Price, and writes the Price IDs into `src/catalog.generated.ts` (test and live
 kept apart; commit that file). Live keys also need `--live`. A made-to-order
-garment (Poncho, Kimono) is one SKU, and the customer's garment color and weave
-color are kept in the order's metadata (`line_1`, `line_2`, ...); other
+garment (Poncho, Kimono) is one SKU, and the customer's color is kept in the
+order's metadata (AWANI pairs the shalina itself) (`line_1`, `line_2`, ...); other
 garments are sold one option at a time. AWANI products no longer in the
 catalog are archived. A test checks that the generated file still matches the
 site catalog.
 
-Live checkout refuses a made-to-order garment until its colors are confirmed:
-set `colorsConfirmed: true` in `src/data/catalog.ts` once the weavers confirm
-the lists, then run the sync script.
+Live checkout refuses a made-to-order garment until its colors are confirmed
+(`colorsConfirmed` in `src/data/catalog.ts`; set true on 2026-12-08). After any
+change to the color list, run the sync script.
 
 ## Full test payment on your Mac
 

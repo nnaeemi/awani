@@ -2,32 +2,33 @@
 // MADE TO ORDER: color choice and Add to bag
 // =============================================================================
 // Shared by the shop cards and the garment pages, so both put the same item in
-// the bag: one SKU, its made-to-order price, and the two colors chosen.
+// the bag: one SKU, its made-to-order price, and the color chosen. AWANI pairs
+// the shalina (the woven band) from what the weavers have at the time.
 
 import React, { useState } from 'react';
 import { useShoppingBag } from '@/contexts/ShoppingBagContext';
 import { useToast } from '@/contexts/ToastContext';
-import { colorsText, formatPrice } from '@/data/catalog';
+import { COLOR_SWATCHES, formatPrice } from '@/data/catalog';
 import type { Product } from '@/types/products';
+import './MadeToOrder.scss';
 
-/** The two color choices for a made-to-order garment, and adding it to the bag. */
+/** The color choice for a made-to-order garment, and adding it to the bag. */
 export function useMadeToOrder(product: Product | undefined) {
   const { addItem, openBag } = useShoppingBag();
   const toast = useToast();
   const [garmentColor, setGarmentColor] = useState<string | null>(null);
-  const [weaveColor, setWeaveColor] = useState<string | null>(null);
   const made = product?.madeToOrder;
 
-  /** Adds the garment with its colors; returns false if a color is missing. */
+  /** Adds the garment in its color; returns false if no color is chosen. */
   const addToBag = (): boolean => {
     if (!product || !made) return false;
-    if (!garmentColor || !weaveColor) {
-      toast.error('Please choose a garment color and a weave color');
+    if (!garmentColor) {
+      toast.error('Please choose a color');
       return false;
     }
     addItem({
       categoryName: product.name,
-      productName: colorsText(garmentColor, weaveColor),
+      productName: garmentColor,
       image: product.montageImage,
       price: made.price,
       priceDisplay: formatPrice(made.price),
@@ -36,17 +37,16 @@ export function useMadeToOrder(product: Product | undefined) {
       categoryDescription: product.description,
       sku: product.sku,
       garmentColor,
-      weaveColor,
     });
     toast.success('Added to shopping bag');
     openBag();
     return true;
   };
 
-  return { made, garmentColor, setGarmentColor, weaveColor, setWeaveColor, addToBag };
+  return { made, garmentColor, setGarmentColor, addToBag };
 }
 
-/** One row of color buttons. `className` lets each page keep its own look. */
+/** The color swatches. `className` lets each page keep its own label style. */
 export const ColorChoice: React.FC<{
   label: string;
   options: string[];
@@ -55,17 +55,22 @@ export const ColorChoice: React.FC<{
   className: string;
 }> = ({ label, options, value, onChange, className }) => (
   <div className={className} role="group" aria-label={label}>
-    <span className="size-label">{label}</span>
-    <div className="color-options">
+    <span className="size-label">
+      {label}
+      {value && <span className="color-choice__picked">{value}</span>}
+    </span>
+    <div className="color-swatches">
       {options.map((color) => (
         <button
           key={color}
           type="button"
-          className="color-option"
+          className="color-swatch"
           aria-pressed={value === color}
           onClick={() => onChange(color)}
+          style={{ '--swatch': COLOR_SWATCHES[color] ?? '#999' } as React.CSSProperties}
         >
-          {color}
+          <span className="color-swatch__chip" aria-hidden="true" />
+          <span className="color-swatch__name">{color}</span>
         </button>
       ))}
     </div>
