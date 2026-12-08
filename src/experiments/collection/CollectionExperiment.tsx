@@ -123,10 +123,6 @@ function Cover({ onEnter }: { onEnter: (distance: number) => void }) {
   const { product, pieces } = PRODUCTS[COVER_PRODUCT];
   const piece = pieces[COVER.pieceIndex];
 
-  useEffect(() => {
-    document.title = 'AWANI | Follow the weave';
-  }, []);
-
   return (
     <div className="weave-exp">
       <header className="weave-exp__head">
@@ -357,10 +353,6 @@ function GarmentView({ startProduct, startPiece, startDistance, onCover }: Garme
       stopEasing();
     };
   }, [draw, stopEasing]);
-
-  useEffect(() => {
-    document.title = `AWANI | ${product.name}`;
-  }, [product.name]);
 
   useEffect(() => {
     const dialog = dialogRef.current;

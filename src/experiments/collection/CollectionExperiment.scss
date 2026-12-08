@@ -48,6 +48,8 @@
     justify-content: space-between;
     gap: 20px;
     min-height: 74px;
+    // Room for the site's floating bag button in the top right corner
+    padding-right: 72px;
   }
 
   &__wordmark {
@@ -543,6 +545,7 @@
     &__head {
       min-height: 57px;
       margin-inline: 16px;
+      padding-right: 60px;
     }
     &__main {
       grid-template-columns: minmax(0, 1fr);
