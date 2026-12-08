@@ -1,0 +1,537 @@
+// Weave to worn (experiment). Everything is scoped to .weave-exp so the
+// shipped site's styles are untouched. Ink and warm cream, as in the sketch;
+// the cloth supplies the texture.
+
+body.weave-exp-body {
+  background: #191714;
+}
+
+.weave-exp {
+  --canvas: #191714;
+  --ink: #f4ecdf;
+  --muted: #c7baaa;
+  --line: #62594d;
+  --accent: #deb48a;
+  --paper: #eee3d0;
+  --panel: #221e19;
+
+  color-scheme: dark;
+  min-height: 100svh;
+  max-width: 1800px;
+  margin-inline: auto;
+  padding-inline: clamp(16px, 3vw, 44px);
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.4;
+
+  button,
+  input {
+    font: inherit;
+    color: inherit;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button {
+    cursor: pointer;
+  }
+  button:focus-visible,
+  input:focus-visible {
+    outline: 2px solid #f5cda3;
+    outline-offset: 4px;
+  }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    min-height: 74px;
+  }
+
+  &__wordmark {
+    font-size: clamp(21px, 2.6vw, 32px);
+    font-weight: 700;
+    letter-spacing: -0.085em;
+  }
+
+  &__nav {
+    display: flex;
+    gap: clamp(12px, 2vw, 34px);
+
+    button {
+      min-height: 44px;
+      padding: 0 4px;
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid transparent;
+      color: var(--muted);
+    }
+    button[aria-pressed='true'] {
+      color: var(--ink);
+      border-color: var(--accent);
+    }
+  }
+
+  &__main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+    min-height: min(800px, calc(100svh - 106px));
+    padding-bottom: 28px;
+  }
+
+  &__stage {
+    position: relative;
+    isolation: isolate;
+    margin: 0;
+    overflow: hidden;
+    min-width: 0;
+    min-height: 440px;
+    background: #3b3027;
+    touch-action: pan-y;
+
+    // A blurred wash of the same photo fills the letterbox at the wide end.
+    &::before {
+      content: '';
+      position: absolute;
+      inset: -40px;
+      z-index: -1;
+      background: #3a3027 var(--preview) center / cover no-repeat;
+      filter: blur(32px) brightness(0.5) saturate(0.7);
+    }
+
+    img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      display: block;
+      max-width: none;
+      transform-origin: 0 0;
+      will-change: transform;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+  }
+
+  &__panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 30px clamp(22px, 3vw, 38px);
+    background: var(--panel);
+    border: 1px solid #3c342b;
+    border-left: 0;
+
+    p {
+      margin: 0;
+      color: var(--ink);
+    }
+    .weave-exp__piece {
+      color: var(--accent);
+    }
+    .weave-exp__facts {
+      color: var(--muted);
+    }
+  }
+
+  &__piece {
+    margin: 0 0 6px;
+    color: var(--accent);
+    font-size: 0.875rem;
+  }
+
+  h1 {
+    margin: 0 0 17px -3px;
+    font-family: inherit;
+    font-size: clamp(2.8rem, 5vw, 4.6rem);
+    font-weight: 600;
+    letter-spacing: -0.09em;
+    line-height: 0.92;
+    color: var(--ink);
+  }
+
+  &__price {
+    margin: 0 0 5px;
+    font-size: 1.1rem;
+  }
+
+  &__facts {
+    color: var(--muted);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  &__lens {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr) max-content;
+    align-items: center;
+    gap: 12px;
+    margin-block: 27px 16px;
+
+    button {
+      min-height: 44px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.875rem;
+    }
+    button[aria-pressed='true'] {
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 0.25em;
+    }
+
+    input {
+      --progress: 0%;
+      appearance: none;
+      -webkit-appearance: none;
+      width: 100%;
+      height: 44px;
+      margin: 0;
+      background: transparent;
+      cursor: ew-resize;
+      touch-action: none;
+    }
+    input::-webkit-slider-runnable-track {
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent) var(--progress), var(--line) var(--progress));
+    }
+    input::-moz-range-track {
+      height: 2px;
+      background: var(--line);
+    }
+    input::-moz-range-progress {
+      height: 2px;
+      background: var(--accent);
+    }
+    input::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      margin-top: -10px;
+      border: 2px solid var(--panel);
+      border-radius: 50%;
+      box-shadow: 0 0 0 1px var(--accent);
+      background: var(--accent);
+    }
+    input::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border: 2px solid var(--panel);
+      border-radius: 50%;
+      box-shadow: 0 0 0 1px var(--accent);
+      background: var(--accent);
+    }
+  }
+
+  // The text beside the lens: the cut near As worn, the weave near Weave.
+  &__note {
+    margin-bottom: 18px;
+
+    h2 {
+      margin: 0 0 4px;
+      font-family: inherit;
+      font-size: 1rem !important; // The site sets phone h2 sizes with !important.
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+    p {
+      max-width: 42ch;
+      color: var(--muted);
+      font-size: 0.875rem;
+      line-height: 1.5;
+    }
+  }
+
+  &__choose {
+    min-height: 48px;
+    padding: 10px 14px;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink);
+
+    &:hover {
+      border-color: var(--accent);
+    }
+  }
+
+  &__chooser {
+    position: fixed;
+    inset: auto 24px 24px auto;
+    width: min(488px, calc(100vw - 48px));
+    max-height: calc(100svh - 48px);
+    margin: 0;
+    padding: clamp(16px, 4vw, 28px);
+    overflow-y: auto;
+    color: var(--ink);
+    background: #262019;
+    border: 1px solid var(--line);
+
+    &::backdrop {
+      background: #110e0bb0;
+    }
+
+    h2 {
+      margin: 0;
+      font-family: inherit;
+      font-size: 1.35rem !important; // As above: beats the site's phone h2 size.
+      font-weight: 550;
+      letter-spacing: -0.035em;
+      color: var(--ink);
+    }
+  }
+
+  &__chooser-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+
+    button {
+      min-height: 44px;
+      padding: 0 8px;
+      border: 0;
+      background: transparent;
+    }
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 9px;
+    margin-top: 14px;
+
+    button {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 7px;
+      min-width: 0;
+      min-height: 44px;
+      padding: 4px;
+      border: 1px solid transparent;
+      background: transparent;
+      text-align: left;
+      font-size: 0.875rem;
+    }
+    button[aria-pressed='true'] {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    picture {
+      display: block;
+    }
+    img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 3 / 4;
+      object-fit: cover;
+    }
+  }
+
+  &__chooser-note {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+
+  // On the garment page the wordmark is a button back to the cover. The extra
+  // class level beats the `button` reset above.
+  .weave-exp__wordmark {
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-size: clamp(21px, 2.6vw, 32px);
+    font-weight: 700;
+    letter-spacing: -0.085em;
+  }
+
+  &__origin,
+  &__micro {
+    color: var(--muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+  }
+  &__micro {
+    color: var(--accent);
+  }
+
+  // Cover: the worn photo and a narrow close-up, side by side.
+  &__cover {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 1px;
+    height: clamp(380px, calc(100svh - 230px), 820px);
+    background: var(--line);
+  }
+
+  &__cover-worn,
+  &__cover-weave {
+    position: relative;
+    overflow: hidden;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background-color: #3b3027;
+    background-repeat: no-repeat;
+    text-align: left;
+  }
+
+  &__cover-worn img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  &__cover-label {
+    position: absolute;
+    left: clamp(12px, 2.4vw, 28px);
+    bottom: clamp(12px, 2.4vw, 28px);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    color: var(--ink);
+    text-shadow: 0 1px 14px rgb(0 0 0 / 55%);
+
+    strong {
+      font-size: clamp(2.6rem, 9vw, 6rem);
+      font-weight: 600;
+      letter-spacing: -0.09em;
+      line-height: 0.9;
+    }
+    span {
+      font-size: 0.875rem;
+      text-decoration: underline;
+      text-underline-offset: 0.25em;
+    }
+  }
+
+  &__cover-weave &__cover-label span {
+    padding: 5px 7px;
+    background: var(--paper);
+    color: #241d17;
+    text-decoration: none;
+    text-shadow: none;
+    font-weight: 600;
+  }
+
+  &__intro {
+    padding: 24px 0 44px;
+
+    p {
+      max-width: 40ch;
+      color: var(--muted);
+    }
+  }
+
+  // Teaser for the next garment, in the lens the visitor is using.
+  &__next {
+    display: flex;
+    width: 100%;
+    min-height: 150px;
+    margin: 0 0 28px;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid #3c342b;
+    background: var(--panel);
+    text-align: left;
+
+    &:hover strong {
+      color: var(--accent);
+    }
+  }
+
+  &__next-copy {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 3px;
+    padding: 16px clamp(16px, 3vw, 38px);
+
+    strong {
+      font-size: clamp(2.2rem, 5vw, 3.4rem);
+      font-weight: 600;
+      letter-spacing: -0.09em;
+      line-height: 0.95;
+    }
+  }
+
+  &__next-link {
+    font-size: 0.875rem;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  &__next-photo {
+    flex: 0 0 min(42%, 420px);
+    background-color: #3b3027;
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center 30%;
+  }
+
+  @media (max-width: 760px) {
+    padding-inline: 0;
+
+    &__head {
+      min-height: 57px;
+      margin-inline: 16px;
+    }
+    &__main {
+      grid-template-columns: minmax(0, 1fr);
+      padding-bottom: 0;
+    }
+    &__stage {
+      height: clamp(245px, calc(100svh - 286px), 650px);
+      min-height: 0;
+    }
+    &__panel {
+      border: 0;
+      padding: 13px 16px calc(14px + env(safe-area-inset-bottom));
+    }
+    &__piece {
+      margin-bottom: 4px;
+    }
+    h1 {
+      margin: 0 0 5px -2px;
+      font-size: clamp(2.2rem, 9vw, 3.2rem);
+    }
+    &__price {
+      margin: 0;
+    }
+    &__lens {
+      margin: 4px 0 6px;
+    }
+    &__cover {
+      height: clamp(320px, calc(100svh - 250px), 640px);
+    }
+    &__intro {
+      padding: 20px 16px 36px;
+    }
+    &__next {
+      min-height: 132px;
+      margin: 0;
+      border-inline: 0;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    &__chooser {
+      inset: auto 0 0 0;
+      width: 100%;
+      max-width: none;
+      padding-bottom: calc(16px + env(safe-area-inset-bottom));
+    }
+  }
+}
