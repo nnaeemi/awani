@@ -7,7 +7,8 @@ import type { ShoppingBag, ShoppingBagItem } from '@/types/shoppingBag';
 import { sessionStorageUtils } from '@/utils';
 
 const STORAGE_KEY = 'awani_shopping_bag';
-const VERSION = '1.0.0';
+// 2.0.0: Poncho and Kimono are made to order, so bags holding their old options are dropped.
+const VERSION = '2.0.0';
 
 /**
  * Shopping Bag Service
@@ -120,13 +121,15 @@ export class ShoppingBagService {
    * Add item to bag
    */
   addItem(itemData: Omit<ShoppingBagItem, 'id' | 'quantity' | 'addedAt'>): void {
-    // Check if identical item already exists (same product, size)
+    // Check if identical item already exists (same product, size, colors)
     const existingIndex = this.bag.items.findIndex(
       (item) =>
         item.categoryName === itemData.categoryName &&
         item.productName === itemData.productName &&
         item.size === itemData.size &&
-        item.price === itemData.price
+        item.price === itemData.price &&
+        item.garmentColor === itemData.garmentColor &&
+        item.weaveColor === itemData.weaveColor
     );
 
     if (existingIndex !== -1) {

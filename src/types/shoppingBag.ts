@@ -13,7 +13,9 @@ export interface ShoppingBagItem {
   quantity: number; // Quantity of this item
   description?: string; // Product description
   categoryDescription?: string; // Category description
-  sku?: string; // Product SKU (e.g., "AWANI-PONCHO-V1")
+  sku?: string; // Product SKU (e.g., "AWANI-PONCHO" made to order, "AWANI-PANTS-V1" by option)
+  garmentColor?: string; // Made to order only
+  weaveColor?: string; // Made to order only
   addedAt: number; // Timestamp when added
 }
 

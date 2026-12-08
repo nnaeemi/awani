@@ -222,6 +222,19 @@
           box-shadow: 0 0 0 2px rgba(var(--color-primary-500-rgb), 0.3);
         }
       }
+
+      // Made to order: the thumbnails are past pieces, not a choice.
+      .thumbnails-label {
+        align-self: center;
+        max-width: 5em; // "Past pieces" on two lines, so the strip fits small phones
+        padding: 0 $spacing-xs;
+        color: white;
+        font-size: $font-size-xs;
+        line-height: 1.2;
+        letter-spacing: 0.05em;
+        text-align: center;
+        text-transform: uppercase;
+      }
     }
   }
 
@@ -299,6 +312,41 @@
       font-size: $font-size-base;
       font-family: $font-family-body;
       font-weight: $font-weight-medium;
+    }
+  }
+
+  // Made-to-order color choices (until the book's flap replaces them)
+  .product-color-choice {
+    .color-options {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: $spacing-xs;
+    }
+
+    .color-option {
+      padding: $spacing-xs $spacing-md;
+      min-height: 44px;
+      border: 2px solid var(--color-border-primary);
+      border-radius: $radius-md;
+      background: var(--color-bg-secondary);
+      color: var(--color-text-primary);
+      font-size: $font-size-sm;
+      font-family: $font-family-body;
+      font-weight: $font-weight-medium;
+      cursor: pointer;
+      transition: border-color $transition-normal, box-shadow $transition-normal;
+
+      &:hover {
+        border-color: var(--color-primary-500);
+      }
+
+      // The Add to Bag brown, so the choice is easy to see
+      &[aria-pressed='true'] {
+        border-color: var(--color-primary-600);
+        background: var(--color-primary-50);
+        font-weight: $font-weight-semibold;
+      }
     }
   }
 

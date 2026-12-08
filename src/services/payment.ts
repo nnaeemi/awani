@@ -2,7 +2,8 @@
 // PAYMENT SERVICE
 // =============================================================================
 // Starts Stripe Checkout through the AWANI server (server/ folder). The bag
-// sends only which piece, size and quantity; the server sets every price.
+// sends only which piece, size, quantity and, when made to order, the two
+// colors; the server sets every price.
 
 import type { ShoppingBagItem } from '@/types/shoppingBag';
 
@@ -12,7 +13,7 @@ export interface CheckoutSummary {
   paid: boolean;
   total: number; // US cents
   currency: string;
-  items: { name: string; size: string; quantity: number; amount: number }[];
+  items: { name: string; size: string; quantity: number; amount: number; garmentColor?: string; weaveColor?: string }[];
 }
 
 /** A problem the customer can act on, with words safe to show them. */
@@ -28,7 +29,7 @@ export async function startCheckout(items: ShoppingBagItem[]): Promise<string> {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        items: items.map((item) => ({ sku: item.sku, size: item.size, quantity: item.quantity })),
+        items: items.map(({ sku, size, quantity, garmentColor, weaveColor }) => ({ sku, size, quantity, garmentColor, weaveColor })),
       }),
     });
   } catch {

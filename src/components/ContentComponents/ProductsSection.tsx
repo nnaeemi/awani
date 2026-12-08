@@ -8,7 +8,7 @@ import { Check, Star, ShoppingCart, Maximize2, Minimize2 } from 'lucide-react';
 import { Button } from '@/components/Button';
 import { useShoppingBag } from '@/contexts/ShoppingBagContext';
 import { useToast } from '@/contexts/ToastContext';
-import { formatPrice, getProducts } from '@/data/catalog';
+import { colorsText, formatPrice, getProducts, MADE_TO_ORDER_NOTE } from '@/data/catalog';
 import type { ContentComponent } from '@/types';
 import type { Product } from '@/types/products';
 import './ProductsSection.scss';
@@ -89,6 +89,10 @@ const CatalogProductCard: React.FC<{ category: any; product?: Product }> = ({ ca
   const selectedSize = category.sizes?.[0] || '';
   const { addItem, openBag } = useShoppingBag();
   const toast = useToast();
+  // Made to order: the photos are past pieces, and the customer chooses two colors.
+  const made = product?.madeToOrder;
+  const [garmentColor, setGarmentColor] = useState<string | null>(null);
+  const [weaveColor, setWeaveColor] = useState<string | null>(null);
   
   const products = category.products || [];
   const currentImage = selectedProduct !== null 
@@ -112,6 +116,29 @@ const CatalogProductCard: React.FC<{ category: any; product?: Product }> = ({ ca
 
   // Handle adding item to shopping bag
   const handleAddToBag = () => {
+    if (product && made) {
+      if (!garmentColor || !weaveColor) {
+        toast.error('Please choose a garment color and a weave color');
+        return;
+      }
+      addItem({
+        categoryName: category.name,
+        productName: colorsText(garmentColor, weaveColor),
+        image: product.montageImage,
+        price: made.price,
+        priceDisplay: formatPrice(made.price),
+        size: selectedSize,
+        description: category.description,
+        categoryDescription: category.description,
+        sku: product.sku,
+        garmentColor,
+        weaveColor,
+      });
+      toast.success('Added to shopping bag');
+      openBag();
+      return;
+    }
+
     // If no product selected, select first one or show message
     if (selectedProduct === null) {
       if (products.length > 0) {
@@ -194,13 +221,14 @@ const CatalogProductCard: React.FC<{ category: any; product?: Product }> = ({ ca
         </div>
         {products.length > 0 && (
           <div className="product-image-thumbnails">
+            {made && <span className="thumbnails-label">Past pieces</span>}
             {products.map((product: any, idx: number) => (
               <button
                 key={idx}
                 type="button"
                 className={`thumbnail ${selectedProduct === idx ? 'active' : ''}`}
                 onClick={() => setSelectedProduct(idx)}
-                aria-label={`View ${category.name} ${idx + 1}`}
+                aria-label={made ? `View past piece ${idx + 1}` : `View ${category.name} ${idx + 1}`}
               >
                 <Picture src={product.image} sizes="48px" alt={`${category.name} ${idx + 1}`} />
               </button>
@@ -219,13 +247,22 @@ const CatalogProductCard: React.FC<{ category: any; product?: Product }> = ({ ca
         {category.description && (
           <p className="product-description">{category.description}</p>
         )}
-        
+
+        {made && <p className="product-description made-to-order-note">{MADE_TO_ORDER_NOTE}</p>}
+
         {/* Size Display */}
         {category.sizes && category.sizes.length > 0 && (
           <div className="product-size-selector">
             <span className="size-label">Size</span>
             <span className="size-display">{category.sizes[0]}</span>
           </div>
+        )}
+
+        {made && (
+          <>
+            <ColorChoice label="Garment color" options={made.garmentColors} value={garmentColor} onChange={setGarmentColor} />
+            <ColorChoice label="Weave color" options={made.weaveColors} value={weaveColor} onChange={setWeaveColor} />
+          </>
         )}
         
         {/* Product Features */}
@@ -260,6 +297,31 @@ const CatalogProductCard: React.FC<{ category: any; product?: Product }> = ({ ca
     </article>
   );
 };
+
+/** One row of color buttons for a made-to-order garment. */
+const ColorChoice: React.FC<{
+  label: string;
+  options: string[];
+  value: string | null;
+  onChange: (color: string) => void;
+}> = ({ label, options, value, onChange }) => (
+  <div className="product-size-selector product-color-choice" role="group" aria-label={label}>
+    <span className="size-label">{label}</span>
+    <div className="color-options">
+      {options.map((color) => (
+        <button
+          key={color}
+          type="button"
+          className="color-option"
+          aria-pressed={value === color}
+          onClick={() => onChange(color)}
+        >
+          {color}
+        </button>
+      ))}
+    </div>
+  </div>
+);
 
 export { ProductsSectionImpl };
 

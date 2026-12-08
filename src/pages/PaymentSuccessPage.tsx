@@ -9,6 +9,7 @@ import { Button } from '@/components/Button';
 import { SEOHead } from '@/components/SEO';
 import { useShoppingBag } from '@/contexts/ShoppingBagContext';
 import { getCheckoutSummary } from '@/services/payment';
+import { colorsText } from '@/data/catalog';
 
 interface PaymentDetails {
   sessionId: string;
@@ -45,7 +46,12 @@ export const PaymentSuccessPage: React.FC = () => {
           sessionId,
           paid: summary.paid,
           amount,
-          items: summary.items.map((i) => `${i.name}${i.quantity > 1 ? ` x${i.quantity}` : ''}`).join(', '),
+          items: summary.items
+            .map((i) => {
+              const colors = i.garmentColor && i.weaveColor ? ` (${colorsText(i.garmentColor, i.weaveColor)})` : '';
+              return `${i.name}${colors}${i.quantity > 1 ? ` x${i.quantity}` : ''}`;
+            })
+            .join(', '),
         });
         // Keep the bag until the payment has really gone through.
         if (summary.paid) clearBag();
