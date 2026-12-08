@@ -10,10 +10,11 @@
 // and the view you're in carries to the next garment.
 //
 // Pieces are made to order. The four photos per garment are past pieces,
-// shown as examples, so nothing here adds to the bag.
+// shown as examples; the customer picks garment and weave colors for a new one.
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { CATALOG, formatPrice } from '@/data/catalog';
+import { ColorChoice, useMadeToOrder } from '@/components/MadeToOrder/MadeToOrder';
 import { IMAGES } from '@/data/images.generated';
 import { Picture } from '@/components/ui/Picture';
 import type { Product } from '@/types/products';
@@ -86,24 +87,31 @@ function weaveCrop(piece: Piece, size: string, at = piece.framing.anchor): CSSPr
 export function CollectionExperiment() {
   const [entry, setEntry] = useState<{ distance: number } | null>(null);
 
-  // Dark page behind iOS overscroll, only while this route is open.
-  useEffect(() => {
-    document.body.classList.add('weave-exp-body');
-    return () => document.body.classList.remove('weave-exp-body');
-  }, []);
-
+  // Moving between the cover and a garment brings the top of this block into
+  // view (it sits inside the home page), but not on first load.
+  const rootRef = useRef<HTMLDivElement>(null);
+  const firstRender = useRef(true);
   useLayoutEffect(() => {
-    window.scrollTo(0, 0);
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    rootRef.current?.scrollIntoView({ block: 'start' });
   }, [entry]);
 
-  if (!entry) return <Cover onEnter={(distance) => setEntry({ distance })} />;
   return (
-    <GarmentView
-      startProduct={COVER_PRODUCT}
-      startPiece={COVER.pieceIndex}
-      startDistance={entry.distance}
-      onCover={() => setEntry(null)}
-    />
+    <div ref={rootRef} id="collection" className="weave-exp-root">
+      {entry ? (
+        <GarmentView
+          startProduct={COVER_PRODUCT}
+          startPiece={COVER.pieceIndex}
+          startDistance={entry.distance}
+          onCover={() => setEntry(null)}
+        />
+      ) : (
+        <Cover onEnter={(distance) => setEntry({ distance })} />
+      )}
+    </div>
   );
 }
 
@@ -152,7 +160,7 @@ function Cover({ onEnter }: { onEnter: (distance: number) => void }) {
           </button>
         </div>
         <section className="weave-exp__intro">
-          <h1>Follow the weave</h1>
+          <h2 className="weave-exp__title">Follow the weave</h2>
           <p>Start with the cut or look close at the cloth. Carry that view to the next piece.</p>
         </section>
       </main>
@@ -379,7 +387,7 @@ function GarmentView({ startProduct, startPiece, startDistance, onCover }: Garme
   const nextLens: Lens = nextPiece.framing.openWide ? 'worn' : lens;
   const goNext = () => {
     switchProduct(nextIndex);
-    window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    document.getElementById('collection')?.scrollIntoView({ block: 'start', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
   };
 
   return (
@@ -423,7 +431,7 @@ function GarmentView({ startProduct, startPiece, startDistance, onCover }: Garme
             Past piece {pieceIndex + 1} of {pieces.length}
           </p>
           <div className="weave-exp__product">
-            <h1 id="weave-exp-title">{product.name}</h1>
+            <h2 id="weave-exp-title" className="weave-exp__title">{product.name}</h2>
             <p className="weave-exp__price">Made to order / Alpaca / {formatPrice(piece.price)}</p>
             <p className="weave-exp__facts">
               Shipping included
@@ -474,6 +482,8 @@ function GarmentView({ startProduct, startPiece, startDistance, onCover }: Garme
               <p>{lens === 'weave' ? copy.weave : copy.cut}</p>
             </div>
           )}
+
+          <GarmentBuy key={product.sku} product={product} />
 
           <button
             type="button"
@@ -552,6 +562,36 @@ function GarmentView({ startProduct, startPiece, startDistance, onCover }: Garme
           </>
         )}
       </dialog>
+    </div>
+  );
+}
+
+// -----------------------------------------------------------------------------
+// Buying: the photos are past pieces, so the customer picks the two colors for
+// a new one. Same item in the bag as the shop cards (see MadeToOrder.tsx).
+
+function GarmentBuy({ product }: { product: Product }) {
+  const { made, garmentColor, setGarmentColor, weaveColor, setWeaveColor, addToBag } = useMadeToOrder(product);
+  if (!made) return null;
+  return (
+    <div className="weave-exp__buy">
+      <ColorChoice
+        className="weave-exp__colors"
+        label="Garment color"
+        options={made.garmentColors}
+        value={garmentColor}
+        onChange={setGarmentColor}
+      />
+      <ColorChoice
+        className="weave-exp__colors"
+        label="Weave color"
+        options={made.weaveColors}
+        value={weaveColor}
+        onChange={setWeaveColor}
+      />
+      <button type="button" className="weave-exp__add" onClick={addToBag}>
+        Add to bag / {formatPrice(made.price)}
+      </button>
     </div>
   );
 }

@@ -2,7 +2,8 @@
 // shipped site's styles are untouched. Ink and warm cream, as in the sketch;
 // the cloth supplies the texture.
 
-body.weave-exp-body {
+// Full width on the home page, dark edge to edge.
+.weave-exp-root {
   background: #191714;
 }
 
@@ -140,10 +141,10 @@ body.weave-exp-body {
     font-size: 0.875rem;
   }
 
-  h1 {
+  .weave-exp__title {
     margin: 0 0 17px -3px;
     font-family: inherit;
-    font-size: clamp(2.8rem, 5vw, 4.6rem);
+    font-size: clamp(2.8rem, 5vw, 4.6rem) !important; // Beats the site's phone h2 size.
     font-weight: 600;
     letter-spacing: -0.09em;
     line-height: 0.92;
@@ -255,6 +256,59 @@ body.weave-exp-body {
 
     &:hover {
       border-color: var(--accent);
+    }
+  }
+
+  // Made to order: two color rows and Add to bag
+  &__buy {
+    display: grid;
+    gap: 14px;
+    margin-block: 8px 20px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+  }
+  &__colors {
+    .size-label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .color-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .color-option {
+      min-height: 44px;
+      padding: 8px 14px;
+      border: 1px solid var(--line);
+      background: transparent;
+
+      &:hover {
+        border-color: var(--accent);
+      }
+      &[aria-pressed='true'] {
+        border-color: var(--accent);
+        background: var(--accent);
+        color: var(--canvas);
+      }
+    }
+  }
+  // Doubled class to win over the reset's `.weave-exp button { color: inherit }`
+  & &__add {
+    min-height: 52px;
+    margin-top: 4px;
+    padding: 12px 16px;
+    border: 0;
+    background: var(--paper);
+    color: var(--canvas);
+    font-weight: 600;
+
+    &:hover {
+      background: var(--accent);
     }
   }
 
@@ -505,9 +559,9 @@ body.weave-exp-body {
     &__piece {
       margin-bottom: 4px;
     }
-    h1 {
+    .weave-exp__title {
       margin: 0 0 5px -2px;
-      font-size: clamp(2.2rem, 9vw, 3.2rem);
+      font-size: clamp(2.2rem, 9vw, 3.2rem) !important;
     }
     &__price {
       margin: 0;
