@@ -5,13 +5,23 @@
 // this file, so products show instantly and don't depend on any backend.
 //
 // Copied from the live Firestore `products` collection on 2026-12-04.
-// Prices are in US cents. Phase 3 adds the Stripe Price ID for each variant,
-// and the checkout server only accepts variants listed here.
+// Prices are in US cents. The checkout server only accepts what is listed
+// here: a made-to-order garment as one SKU with its colors, any other
+// garment's variants one by one (server/scripts/syncStripeCatalog.ts).
 
 import type { Product } from '@/types/products';
 
 const CARE_INSTRUCTIONS =
   'Hand wash only. Use cool to lukewarm water with natural shampoo. Lay flat to air dry.';
+
+/** Shown with the color choices of a made-to-order garment. DRAFT, waiting for Neema's words. */
+export const MADE_TO_ORDER_NOTE =
+  "Made to order. Choose the garment color and the main weave color. Every shalina is different, so the motif can't be chosen.";
+
+/** "Ivory with a Sand weave". The server's emails use the same words (server/src/copy.ts). */
+export function colorsText(garmentColor: string, weaveColor: string): string {
+  return `${garmentColor} with a ${weaveColor} weave`;
+}
 
 /** Four variants that share a price, named "<Product> - Option N". */
 function variants(baseSku: string, productName: string, price: number, images: string[]) {
@@ -48,6 +58,13 @@ export const CATALOG: Product[] = [
       '/images/poncho3.jpg',
       '/images/poncho4.jpg',
     ]),
+    // Colors are illustrative (from Follow the weave) until the weavers confirm them.
+    madeToOrder: {
+      price: 32400,
+      garmentColors: ['Ivory', 'Charcoal', 'Gray'],
+      weaveColors: ['Sand', 'Brown', 'Charcoal'],
+      colorsConfirmed: false,
+    },
     metadata: {
       material: 'Pure Alpaca Wool',
       origin: 'Sacred Valley, Peru',
@@ -78,6 +95,13 @@ export const CATALOG: Product[] = [
       '/images/kimono3.jpg',
       '/images/kimono4.jpg',
     ]),
+    // Colors are illustrative (from Follow the weave) until the weavers confirm them.
+    madeToOrder: {
+      price: 36000,
+      garmentColors: ['Oat', 'Chestnut', 'Ivory'],
+      weaveColors: ['Sand', 'Brown', 'Charcoal'],
+      colorsConfirmed: false,
+    },
     metadata: {
       material: 'Pure Alpaca Wool',
       origin: 'Sacred Valley, Peru',

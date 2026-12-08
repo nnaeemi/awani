@@ -10,9 +10,11 @@
 // other way round. Live keys need --live as well, so they are never used by
 // accident.
 //
-// One Stripe Product per garment option (its ID is the SKU in lowercase),
-// with one active Price. Prices can't be edited in Stripe, so a new price
-// replaces the old one, which is archived.
+// One Stripe Product per SKU (its ID is the SKU in lowercase), with one
+// active Price: one per made-to-order garment, otherwise one per garment
+// option. Prices can't be edited in Stripe, so a new price replaces the old
+// one, which is archived. AWANI products that are no longer in the catalog
+// are archived too (archiving can be undone in the dashboard).
 
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -30,19 +32,31 @@ const OUT = fileURLToPath(new URL('../src/catalog.generated.ts', import.meta.url
 /** The catalog as the server needs it, keeping any Price IDs already known. */
 function itemsFromCatalog(): CatalogItem[] {
   const known = new Map(CATALOG_ITEMS.map((i) => [i.sku, i]));
-  return CATALOG.flatMap((product) =>
-    product.variants.map((variant) => ({
+  const prices = (sku: string) => known.get(sku)?.prices ?? { test: null, live: null };
+  return CATALOG.flatMap((product): CatalogItem[] => {
+    const base = { product: product.name, category: product.category, sizes: [...product.sizes], currency: 'usd' as const };
+    const made = product.madeToOrder;
+    if (made) {
+      return [{
+        ...base,
+        sku: product.sku,
+        name: product.name,
+        unitAmount: made.price,
+        image: product.montageImage,
+        colors: { garment: [...made.garmentColors], weave: [...made.weaveColors], confirmed: made.colorsConfirmed },
+        prices: prices(product.sku),
+      }];
+    }
+    return product.variants.map((variant) => ({
+      ...base,
       sku: variant.sku,
       name: variant.variantName,
-      product: product.name,
-      category: product.category,
-      sizes: [...product.sizes],
       unitAmount: variant.price,
-      currency: 'usd' as const,
       image: variant.image,
-      prices: known.get(variant.sku)?.prices ?? { test: null, live: null },
-    })),
-  );
+      colors: null,
+      prices: prices(variant.sku),
+    }));
+  });
 }
 
 function write(items: CatalogItem[]) {
@@ -62,6 +76,8 @@ export interface CatalogItem {
   unitAmount: number;
   currency: 'usd';
   image: string;
+  /** Made to order: the colors a customer can choose. Live checkout needs confirmed colors. */
+  colors: { garment: string[]; weave: string[]; confirmed: boolean } | null;
   prices: Record<StripeMode, string | null>;
 }
 
@@ -102,7 +118,7 @@ async function main() {
     const lookupKey = productId;
     const wanted = {
       name: item.name,
-      description: sizeText(item.sizes),
+      description: `${item.colors ? 'Made to order. ' : ''}${sizeText(item.sizes)}`,
       images: [`${siteUrl}${item.image}`],
       metadata: { sku: item.sku, category: item.category, product: item.product, size: item.sizes.join(', ') },
     };
@@ -159,6 +175,15 @@ async function main() {
       }
     }
     if (price) item.prices[mode] = price.id;
+  }
+
+  // AWANI products that left the catalog, e.g. the options of a garment now made to order.
+  const wantedIds = new Set(items.map((i) => i.sku.toLowerCase()));
+  for await (const product of stripe.products.list({ active: true, limit: 100 })) {
+    if (!product.id.startsWith('awani-') || wantedIds.has(product.id)) continue;
+    changes++;
+    console.log(`- archive product ${product.id} "${product.name}" (no longer in the catalog)`);
+    if (apply) await stripe.products.update(product.id, { active: false });
   }
 
   console.log(changes === 0 ? 'Stripe already matches the catalog.' : `${changes} change(s) ${apply ? 'made' : 'to make'}.`);

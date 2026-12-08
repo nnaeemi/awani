@@ -14,261 +14,201 @@ export interface CatalogItem {
   unitAmount: number;
   currency: 'usd';
   image: string;
+  /** Made to order: the colors a customer can choose. Live checkout needs confirmed colors. */
+  colors: { garment: string[]; weave: string[]; confirmed: boolean } | null;
   prices: Record<StripeMode, string | null>;
 }
 
 export const CATALOG_ITEMS: CatalogItem[] = [
   {
-    "sku": "AWANI-PONCHO-V1",
-    "name": "Poncho - Option 1",
     "product": "Poncho",
     "category": "Ponchos and Kimonos",
     "sizes": [
       "One Size"
     ],
-    "unitAmount": 32400,
     "currency": "usd",
-    "image": "/images/poncho1.jpg",
+    "sku": "AWANI-PONCHO",
+    "name": "Poncho",
+    "unitAmount": 32400,
+    "image": "/images/ponchos.jpg",
+    "colors": {
+      "garment": [
+        "Ivory",
+        "Charcoal",
+        "Gray"
+      ],
+      "weave": [
+        "Sand",
+        "Brown",
+        "Charcoal"
+      ],
+      "confirmed": false
+    },
     "prices": {
-      "test": "price_1UjmD0BA76z724QS0C9krd4R",
+      "test": null,
       "live": null
     }
   },
   {
-    "sku": "AWANI-PONCHO-V2",
-    "name": "Poncho - Option 2",
-    "product": "Poncho",
-    "category": "Ponchos and Kimonos",
-    "sizes": [
-      "One Size"
-    ],
-    "unitAmount": 32400,
-    "currency": "usd",
-    "image": "/images/poncho2.jpg",
-    "prices": {
-      "test": "price_1UjmD1BA76z724QSdCW1QNXD",
-      "live": null
-    }
-  },
-  {
-    "sku": "AWANI-PONCHO-V3",
-    "name": "Poncho - Option 3",
-    "product": "Poncho",
-    "category": "Ponchos and Kimonos",
-    "sizes": [
-      "One Size"
-    ],
-    "unitAmount": 32400,
-    "currency": "usd",
-    "image": "/images/poncho3.jpg",
-    "prices": {
-      "test": "price_1UjmD3BA76z724QSoBT3FOl2",
-      "live": null
-    }
-  },
-  {
-    "sku": "AWANI-PONCHO-V4",
-    "name": "Poncho - Option 4",
-    "product": "Poncho",
-    "category": "Ponchos and Kimonos",
-    "sizes": [
-      "One Size"
-    ],
-    "unitAmount": 32400,
-    "currency": "usd",
-    "image": "/images/poncho4.jpg",
-    "prices": {
-      "test": "price_1UjmD4BA76z724QSi884dBSM",
-      "live": null
-    }
-  },
-  {
-    "sku": "AWANI-KIMONO-V1",
-    "name": "Kimono - Option 1",
     "product": "Kimono",
     "category": "Ponchos and Kimonos",
     "sizes": [
       "One Size"
     ],
-    "unitAmount": 36000,
     "currency": "usd",
-    "image": "/images/kimono1.jpg",
+    "sku": "AWANI-KIMONO",
+    "name": "Kimono",
+    "unitAmount": 36000,
+    "image": "/images/kimonos.jpg",
+    "colors": {
+      "garment": [
+        "Oat",
+        "Chestnut",
+        "Ivory"
+      ],
+      "weave": [
+        "Sand",
+        "Brown",
+        "Charcoal"
+      ],
+      "confirmed": false
+    },
     "prices": {
-      "test": "price_1UjmD5BA76z724QSV0J3RLgq",
+      "test": null,
       "live": null
     }
   },
   {
-    "sku": "AWANI-KIMONO-V2",
-    "name": "Kimono - Option 2",
-    "product": "Kimono",
-    "category": "Ponchos and Kimonos",
-    "sizes": [
-      "One Size"
-    ],
-    "unitAmount": 36000,
-    "currency": "usd",
-    "image": "/images/kimono2.jpg",
-    "prices": {
-      "test": "price_1UjmD6BA76z724QSf9KiJ3si",
-      "live": null
-    }
-  },
-  {
-    "sku": "AWANI-KIMONO-V3",
-    "name": "Kimono - Option 3",
-    "product": "Kimono",
-    "category": "Ponchos and Kimonos",
-    "sizes": [
-      "One Size"
-    ],
-    "unitAmount": 36000,
-    "currency": "usd",
-    "image": "/images/kimono3.jpg",
-    "prices": {
-      "test": "price_1UjmD8BA76z724QSnvQ24Yn0",
-      "live": null
-    }
-  },
-  {
-    "sku": "AWANI-KIMONO-V4",
-    "name": "Kimono - Option 4",
-    "product": "Kimono",
-    "category": "Ponchos and Kimonos",
-    "sizes": [
-      "One Size"
-    ],
-    "unitAmount": 36000,
-    "currency": "usd",
-    "image": "/images/kimono4.jpg",
-    "prices": {
-      "test": "price_1UjmD9BA76z724QSH4GXYjst",
-      "live": null
-    }
-  },
-  {
-    "sku": "AWANI-PANTS-V1",
-    "name": "Pants - Option 1",
     "product": "Pants",
     "category": "Pants and Accessories",
     "sizes": [
       "Medium (Waist 28-31)"
     ],
-    "unitAmount": 15000,
     "currency": "usd",
+    "sku": "AWANI-PANTS-V1",
+    "name": "Pants - Option 1",
+    "unitAmount": 15000,
     "image": "/images/pants1.jpg",
+    "colors": null,
     "prices": {
       "test": "price_1UjmDABA76z724QSV9XS5nPQ",
       "live": null
     }
   },
   {
-    "sku": "AWANI-PANTS-V2",
-    "name": "Pants - Option 2",
     "product": "Pants",
     "category": "Pants and Accessories",
     "sizes": [
       "Medium (Waist 28-31)"
     ],
-    "unitAmount": 15000,
     "currency": "usd",
+    "sku": "AWANI-PANTS-V2",
+    "name": "Pants - Option 2",
+    "unitAmount": 15000,
     "image": "/images/pants2.jpg",
+    "colors": null,
     "prices": {
       "test": "price_1UjmDCBA76z724QSv400DWvS",
       "live": null
     }
   },
   {
-    "sku": "AWANI-PANTS-V3",
-    "name": "Pants - Option 3",
     "product": "Pants",
     "category": "Pants and Accessories",
     "sizes": [
       "Medium (Waist 28-31)"
     ],
-    "unitAmount": 15000,
     "currency": "usd",
+    "sku": "AWANI-PANTS-V3",
+    "name": "Pants - Option 3",
+    "unitAmount": 15000,
     "image": "/images/pants3.jpg",
+    "colors": null,
     "prices": {
       "test": "price_1UjmDDBA76z724QSZP5atRSg",
       "live": null
     }
   },
   {
-    "sku": "AWANI-PANTS-V4",
-    "name": "Pants - Option 4",
     "product": "Pants",
     "category": "Pants and Accessories",
     "sizes": [
       "Medium (Waist 28-31)"
     ],
-    "unitAmount": 15000,
     "currency": "usd",
+    "sku": "AWANI-PANTS-V4",
+    "name": "Pants - Option 4",
+    "unitAmount": 15000,
     "image": "/images/pants4.jpg",
+    "colors": null,
     "prices": {
       "test": "price_1UjmDEBA76z724QS0ZJH3TQp",
       "live": null
     }
   },
   {
-    "sku": "AWANI-LEATHER-V1",
-    "name": "Leather - Option 1",
     "product": "Leather",
     "category": "Pants and Accessories",
     "sizes": [
       "One Size"
     ],
-    "unitAmount": 15000,
     "currency": "usd",
+    "sku": "AWANI-LEATHER-V1",
+    "name": "Leather - Option 1",
+    "unitAmount": 15000,
     "image": "/images/leather-front.jpg",
+    "colors": null,
     "prices": {
       "test": "price_1UjmDGBA76z724QS4Uw2zDv2",
       "live": null
     }
   },
   {
-    "sku": "AWANI-LEATHER-V2",
-    "name": "Leather - Option 2",
     "product": "Leather",
     "category": "Pants and Accessories",
     "sizes": [
       "One Size"
     ],
-    "unitAmount": 15000,
     "currency": "usd",
+    "sku": "AWANI-LEATHER-V2",
+    "name": "Leather - Option 2",
+    "unitAmount": 15000,
     "image": "/images/leather-front2.jpg",
+    "colors": null,
     "prices": {
       "test": "price_1UjmDHBA76z724QSt6hTE3wP",
       "live": null
     }
   },
   {
-    "sku": "AWANI-LEATHER-V3",
-    "name": "Leather - Option 3",
     "product": "Leather",
     "category": "Pants and Accessories",
     "sizes": [
       "One Size"
     ],
-    "unitAmount": 15000,
     "currency": "usd",
+    "sku": "AWANI-LEATHER-V3",
+    "name": "Leather - Option 3",
+    "unitAmount": 15000,
     "image": "/images/leather-front-brown.jpg",
+    "colors": null,
     "prices": {
       "test": "price_1UjmDIBA76z724QSy3uR3MNe",
       "live": null
     }
   },
   {
-    "sku": "AWANI-LEATHER-V4",
-    "name": "Leather - Option 4",
     "product": "Leather",
     "category": "Pants and Accessories",
     "sizes": [
       "One Size"
     ],
-    "unitAmount": 15000,
     "currency": "usd",
+    "sku": "AWANI-LEATHER-V4",
+    "name": "Leather - Option 4",
+    "unitAmount": 15000,
     "image": "/images/leather-back-brown.jpg",
+    "colors": null,
     "prices": {
       "test": "price_1UjmDKBA76z724QSg2ZiPFm7",
       "live": null
