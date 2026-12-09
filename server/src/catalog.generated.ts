@@ -33,13 +33,11 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     "image": "/images/ponchos.jpg",
     "colors": {
       "garment": [
-        "Mist",
+        "Dove Gray",
         "Glacier",
         "Storm Blue",
-        "Indigo",
         "Sage",
         "Rosewood",
-        "Mulberry",
         "Cacao",
         "Espresso",
         "Onyx"
@@ -64,13 +62,11 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     "image": "/images/kimonos.jpg",
     "colors": {
       "garment": [
-        "Mist",
+        "Dove Gray",
         "Glacier",
         "Storm Blue",
-        "Indigo",
         "Sage",
         "Rosewood",
-        "Mulberry",
         "Cacao",
         "Espresso",
         "Onyx"
