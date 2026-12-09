@@ -84,19 +84,31 @@ function weaveCrop(piece: Piece, size: string, at = piece.framing.anchor): CSSPr
   };
 }
 
+/** Bring an element's top into view by scrolling up or down only, never sideways. */
+function scrollToTop(target: HTMLElement, smooth = false) {
+  const behavior: ScrollBehavior = smooth && !prefersReducedMotion() ? 'smooth' : 'auto';
+  for (let el = target.parentElement; el; el = el.parentElement) {
+    const { overflowY } = getComputedStyle(el);
+    if ((overflowY === 'auto' || overflowY === 'scroll') && el.scrollHeight > el.clientHeight) {
+      el.scrollBy({ top: target.getBoundingClientRect().top - el.getBoundingClientRect().top, behavior });
+      return;
+    }
+  }
+  window.scrollBy({ top: target.getBoundingClientRect().top, behavior });
+}
+
 export function CollectionExperiment() {
   const [entry, setEntry] = useState<{ distance: number } | null>(null);
 
   // Moving between the cover and a garment brings the top of this block into
-  // view (it sits inside the home page), but not on first load.
+  // view (it sits inside the home page), but not on first load. Only vertical
+  // scrolling: scrollIntoView would also slide the book's page strip sideways.
   const rootRef = useRef<HTMLDivElement>(null);
-  const firstRender = useRef(true);
+  const shownEntry = useRef(entry);
   useLayoutEffect(() => {
-    if (firstRender.current) {
-      firstRender.current = false;
-      return;
-    }
-    rootRef.current?.scrollIntoView({ block: 'start' });
+    if (shownEntry.current === entry) return; // first load (also React's dev double run)
+    shownEntry.current = entry;
+    if (rootRef.current) scrollToTop(rootRef.current);
   }, [entry]);
 
   return (
@@ -379,7 +391,8 @@ function GarmentView({ startProduct, startPiece, startDistance, onCover }: Garme
   const nextLens: Lens = nextPiece.framing.openWide ? 'worn' : lens;
   const goNext = () => {
     switchProduct(nextIndex);
-    document.getElementById('collection')?.scrollIntoView({ block: 'start', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    const collection = document.getElementById('collection');
+    if (collection) scrollToTop(collection, true);
   };
 
   return (
