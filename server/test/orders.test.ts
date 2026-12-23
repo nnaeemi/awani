@@ -40,12 +40,12 @@ describe('made-to-order lines', () => {
 
   it('shows the colors in the confirmation and the alert', () => {
     const mail = confirmationEmail(made, 'AWANI <hello@example.com>', 'inbox@example.com');
-    expect(mail.text).toContain('- Kimono, Oat (One Size) x1: $360');
-    expect(mail.text).toContain('- Kimono, Ivory (One Size) x1: $360');
-    expect(mail.text).toContain('- Pants - Option 1 (Medium (Waist 28-31)) x1: $150');
-    expect(mail.html).toContain('Kimono, Oat (One Size) x1: $360');
+    expect(mail.text).toContain('- Kimono, Oat, One Size x1: $360');
+    expect(mail.text).toContain('- Kimono, Ivory, One Size x1: $360');
+    expect(mail.text).toContain('- Pants - Option 1, Medium (Waist 28-31) x1: $150');
+    expect(mail.html).toContain('Kimono, Oat, One Size x1: $360');
     const alert = orderAlertEmail(made, 'orders@example.com', 'a@example.com');
-    expect(alert.text).toContain('Kimono, Ivory (One Size) x1: $360 [AWANI-KIMONO]');
+    expect(alert.text).toContain('Kimono, Ivory, One Size x1: $360 [AWANI-KIMONO]');
     expect(alert.text).not.toContain('CHECK THIS ORDER');
   });
 });
@@ -58,7 +58,7 @@ describe('orders from Stripe', () => {
       ['AWANI-PONCHO-V1', 'One Size', 1, 32400],
       ['AWANI-PANTS-V1', 'Medium (Waist 28-31)', 1, 15000],
     ]);
-    expect(order.shipping?.lines).toEqual(['1 Main St', 'Austin TX 78701', 'US']);
+    expect(order.shipping?.lines).toEqual(['1 Main St', 'Austin, TX 78701', 'US']);
     expect(order.paymentIntentId).toBe('pi_test_1');
   });
 
@@ -81,7 +81,7 @@ describe('confirmation email', () => {
 
   it('lists the pieces, the total and the address, with shipping included and no shipping line', () => {
     expect(mail.to).toBe('ana@example.com');
-    expect(mail.text).toContain('Poncho - Option 1 (One Size) x1: $324');
+    expect(mail.text).toContain('Poncho - Option 1, One Size x1: $324');
     expect(mail.text).toContain('Total: $474 (shipping included)');
     expect(mail.text).toContain('1 Main St');
     expect(mail.text).not.toMatch(/^Shipping: \$/m);
@@ -107,7 +107,7 @@ describe('order alert for AWANI', () => {
     expect(mail.text).toContain('[AWANI-PONCHO-V1]');
     expect(mail.text).toContain('Email: ana@example.com');
     expect(mail.text).toContain('Phone: +15555550100');
-    expect(mail.text).toContain('Austin TX 78701');
+    expect(mail.text).toContain('Austin, TX 78701');
     expect(mail.text).toContain('https://dashboard.stripe.com/test/payments/pi_test_1');
     expect(mail.replyTo).toBe('ana@example.com');
   });

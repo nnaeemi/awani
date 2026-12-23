@@ -61,7 +61,7 @@ describe('update emails', () => {
     if (!plan.ok) return;
     expect(plan.mail.to).toBe('ana@example.com');
     expect(plan.mail.subject).toBe('Your AWANI piece is being made');
-    expect(plan.mail.text).toContain('Poncho - Option 1 (One Size) x1');
+    expect(plan.mail.text).toContain('Poncho - Option 1, One Size x1');
     expect(plan.mark).toEqual({ awani_production: 'sent' });
   });
 

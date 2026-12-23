@@ -46,8 +46,8 @@ describe('an order from bag to shipped (synthetic)', () => {
     const { payload, header } = paidEvent();
     expect((await webhook(payload, header)).status).toBe(200);
     expect(sent.map((m) => m.to)).toEqual(['inbox@example.com', 'ana@example.com']);
-    expect(sent[1].text).toContain('Kimono, Oat (One Size) x1: $360');
-    expect(sent[1].text).toContain('Kimono, Ivory (One Size) x1: $360');
+    expect(sent[1].text).toContain('Kimono, Oat, One Size x1: $360');
+    expect(sent[1].text).toContain('Kimono, Ivory, One Size x1: $360');
 
     // 3. The thank-you page sees the colors, and no address, email or phone.
     const summary = await (await fetch(`${base}/checkout/session/${SESSION}`)).json();
@@ -171,8 +171,8 @@ describe('email rendering', () => {
 
   it('has a plain-text part with the same order lines as the HTML', () => {
     for (const m of mails.filter((x) => x.to === 'ana@example.com')) {
-      expect(m.text).toContain('Kimono, Oat (One Size)');
-      expect(m.html).toContain('Kimono, Oat (One Size)');
+      expect(m.text).toContain('Kimono, Oat, One Size');
+      expect(m.html).toContain('Kimono, Oat, One Size');
     }
   });
 

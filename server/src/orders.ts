@@ -107,7 +107,7 @@ export function orderFromSession(session: CheckoutSession): Order {
         lines: [
           addr.line1,
           addr.line2,
-          [addr.city, addr.state, addr.postal_code].filter(Boolean).join(' '),
+          [[addr.city, addr.state].filter(Boolean).join(', '), addr.postal_code].filter(Boolean).join(' '),
           addr.country,
         ].filter((l): l is string => Boolean(l)),
       }
@@ -161,9 +161,12 @@ export function money(cents: number, currency = 'usd'): string {
   return currency.toLowerCase() === 'usd' ? `$${text}` : `${text} ${currency.toUpperCase()}`;
 }
 
-/** "Poncho, Onyx (One Size)". */
+/**
+ * "Poncho, Onyx, One Size" or "Pants - Option 1, Medium (Waist 28-31)".
+ * Commas, not brackets, because some sizes carry their own brackets.
+ */
 export function itemLabel(l: OrderLine): string {
-  return `${l.name}${l.colors ? `, ${l.colors.garment}` : ''}${l.size ? ` (${l.size})` : ''}`;
+  return [l.name, l.colors?.garment, l.size].filter(Boolean).join(', ');
 }
 
 function lineText(l: OrderLine, currency: string) {
