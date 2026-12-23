@@ -1,7 +1,8 @@
 // Cloud Storage security rules for AWANI (project awani-e8e87).
 //
-// Published page content and images are public to read. Nobody can write
-// from the browser. Uploads happen from scripts or Cloud Functions using the
+// Published page content and images can be fetched one file at a time by
+// anyone. Nobody can list the bucket's contents, and nobody can write from
+// the browser. Uploads happen from scripts or Cloud Functions using the
 // Admin SDK, which bypasses these rules.
 //
 // Tests: tests/rules/storage.rules.test.ts (npm run test:rules)
@@ -12,13 +13,13 @@ service firebase.storage {
 
     // Live page content (home, terms, privacy).
     match /content/published/{allPaths=**} {
-      allow read: if true;
+      allow get: if true;
       allow write: if false;
     }
 
     // Public images.
     match /images/{allPaths=**} {
-      allow read: if true;
+      allow get: if true;
       allow write: if false;
     }
 

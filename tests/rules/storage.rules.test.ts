@@ -7,7 +7,7 @@ import {
   initializeTestEnvironment,
   type RulesTestEnvironment,
 } from '@firebase/rules-unit-testing';
-import { deleteObject, getBytes, ref, uploadString, type FirebaseStorage } from 'firebase/storage';
+import { deleteObject, getBytes, listAll, ref, uploadString, type FirebaseStorage } from 'firebase/storage';
 
 const BUCKET = 'gs://demo-awani.appspot.com';
 
@@ -75,5 +75,11 @@ describe.each(visitors)('storage, as %s', (_label, getStorage) => {
 
   it.each(PRIVATE_FILES)('cannot write %s', async (path) => {
     await assertFails(uploadString(ref(getStorage(), path), 'uploaded'));
+  });
+
+  // The live site only fetches files by name; listing would reveal every
+  // file name in the bucket.
+  it.each(['', 'content/published', 'images', 'content'])('cannot list "%s"', async (path) => {
+    await assertFails(listAll(ref(getStorage(), path)));
   });
 });
