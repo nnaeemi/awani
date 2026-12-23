@@ -10,6 +10,7 @@
         "firebase-debug.*.log"
       ],
       "predeploy": [
+        "node \"$PROJECT_DIR/scripts/guardLegacyFunctionsDeploy.mjs\"",
         "npm --prefix \"$RESOURCE_DIR\" run build"
       ]
     }

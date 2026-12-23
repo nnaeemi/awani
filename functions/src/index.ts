@@ -631,7 +631,6 @@ export const scheduleCall = onRequest(async (req, res) => {
     if (process.env.CONTACT_EMAIL) {
       const adminEmailResult = await sendEmailViaSMTP({
         to: process.env.CONTACT_EMAIL || 'christina@awani.earth',
-        cc: 'chillegass1@gmail.com',
         subject: `New ${data.serviceName ? data.serviceName : 'Call'} Scheduled - ${data.clientName} - ${formatDate(startDate, data.timezone)}`,
         html: adminEmailContent.html,
         text: adminEmailContent.text,
@@ -2177,7 +2176,6 @@ export const stripeWebhook = onRequest(async (req, res) => {
               if (process.env.CONTACT_EMAIL) {
                 const adminEmailResult = await sendEmailViaSMTP({
                   to: process.env.CONTACT_EMAIL || 'christina@awani.earth',
-                  cc: 'chillegass1@gmail.com',
                   subject: `New ${appointmentData.serviceName} Scheduled (Paid) - ${appointmentData.clientName} - ${formatDate(startDate, appointmentData.timezone)}`,
                   html: adminEmailContent.html,
                   text: adminEmailContent.text,
@@ -2449,7 +2447,6 @@ export const stripeWebhook = onRequest(async (req, res) => {
               
               const adminEmailResult = await sendEmailViaSMTP({
                 to: process.env.CONTACT_EMAIL || 'christina@awani.earth',
-                cc: 'chillegass1@gmail.com',
                 subject: `New Order Received - ${orderId} - ${totalAmount / 100}`,
                 html: adminEmailContent.html,
                 text: adminEmailContent.text,
@@ -3224,9 +3221,12 @@ export const migrateProductsToFirestore = onRequest(async (req, res) => {
     return;
   }
 
-  // Simple authentication check - you can add proper auth later
-  const authToken = req.headers.authorization;
-  if (authToken !== `Bearer ${process.env.MIGRATION_TOKEN || 'migration-secret-token'}`) {
+  // Retired (2026-12-23). The old default token is public in this repo, so
+  // there is no fallback: without a long MIGRATION_TOKEN set on the function,
+  // every call is refused. The function is due to be deleted from Firebase.
+  const expected = process.env.MIGRATION_TOKEN ?? '';
+  const authToken = req.headers.authorization ?? '';
+  if (expected.length < 32 || expected === 'migration-secret-token' || authToken !== `Bearer ${expected}`) {
     res.status(401).json({ error: 'Unauthorized' });
     return;
   }
