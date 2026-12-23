@@ -28,6 +28,8 @@ const defaultLog: NonNullable<AppOptions['log']> = (event, details) => {
 
 const SESSION_ID = /^cs_(test|live)_[A-Za-z0-9]{10,200}$/;
 const PAID_EVENTS = new Set(['checkout.session.completed', 'checkout.session.async_payment_succeeded']);
+/** A delayed payment method (a bank debit, for example) that did not go through: nothing to make or ship. */
+const FAILED_EVENT = 'checkout.session.async_payment_failed';
 
 export function createApp({ config, mailer, payments, catalog = CATALOG_ITEMS, log = defaultLog, contactLimit }: AppOptions) {
   const app = express();
@@ -38,6 +40,9 @@ export function createApp({ config, mailer, payments, catalog = CATALOG_ITEMS, l
 
   app.use(securityHeaders(config.production));
   app.use(cors(config.allowedOrigins));
+
+  /** Paid sessions whose emails are being sent right now, in this server. */
+  const inFlight = new Set<string>();
 
   // Stripe's payment notifications. Needs the raw body to check the
   // signature, so it comes before the JSON parser.
@@ -55,12 +60,19 @@ export function createApp({ config, mailer, payments, catalog = CATALOG_ITEMS, l
       res.status(400).json({ error: 'bad_signature' });
       return;
     }
+    const object = event.data.object as { id?: string; metadata?: Record<string, string> | null };
+    const sessionId = object.id ?? '';
+    if (event.type === FAILED_EVENT && object.metadata?.source === ORDER_SOURCE) {
+      // No email went out for this order (emails wait for payment), so
+      // there is nobody to correct. Keep a record for Neema's logs.
+      log('order_payment_failed', { sessionId });
+      res.json({ received: true });
+      return;
+    }
     if (!PAID_EVENTS.has(event.type)) {
       res.json({ received: true });
       return;
     }
-    const object = event.data.object as { id?: string; metadata?: Record<string, string> | null };
-    const sessionId = object.id ?? '';
     // The Stripe account is shared with other businesses (the books), so
     // their sales arrive here too. Leave them alone.
     if (object.metadata?.source !== ORDER_SOURCE) {
@@ -68,6 +80,15 @@ export function createApp({ config, mailer, payments, catalog = CATALOG_ITEMS, l
       res.json({ received: true });
       return;
     }
+    // Stripe can deliver the same notification twice at once (a retry while
+    // the first is still sending email). Only one may send; the other asks
+    // Stripe to try again later, when the sent-email marks are in place.
+    if (inFlight.has(sessionId)) {
+      log('webhook_duplicate_in_flight', { sessionId });
+      res.status(409).json({ error: 'already_processing' });
+      return;
+    }
+    inFlight.add(sessionId);
     try {
       await handlePaidSession(sessionId);
       res.json({ received: true });
@@ -75,6 +96,8 @@ export function createApp({ config, mailer, payments, catalog = CATALOG_ITEMS, l
       // Stripe retries failed notifications for up to three days.
       log('order_processing_failed', { sessionId, reason: error instanceof Error ? error.message : String(error) });
       res.status(500).json({ error: 'processing_failed' });
+    } finally {
+      inFlight.delete(sessionId);
     }
   });
 
