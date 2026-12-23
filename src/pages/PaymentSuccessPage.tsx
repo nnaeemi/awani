@@ -70,8 +70,8 @@ export const PaymentSuccessPage: React.FC = () => {
     return (
       <div className="payment-success">
         <div className="container">
-          <div className="loading-state">
-            <Clock size={48} className="spinning" />
+          <div className="loading-state" role="status" aria-live="polite">
+            <Clock size={48} className="spinning" aria-hidden="true" />
             <h2>Processing Your Payment</h2>
             <p>Please wait while we confirm your payment...</p>
           </div>
@@ -84,7 +84,7 @@ export const PaymentSuccessPage: React.FC = () => {
     return (
       <div className="payment-success">
         <div className="container">
-          <div className="error-state">
+          <div className="error-state" role="alert">
             <h2>Unable to Load Payment Details</h2>
             <p>We couldn't load your order details just now. If your payment went through, you'll receive a confirmation email within a few minutes.</p>
             <Button variant="primary" onClick={() => navigate('/')}>

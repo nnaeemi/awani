@@ -324,6 +324,12 @@
   font-family: $font-family-heading;
 }
 
+.bag-limit-note {
+  margin: $spacing-md 0 0;
+  font-size: $font-size-sm;
+  color: var(--color-text-secondary);
+}
+
 .bag-summary {
   border-top: 2px solid var(--color-border-primary);
   padding-top: $spacing-lg;
