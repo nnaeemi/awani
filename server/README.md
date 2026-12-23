@@ -39,7 +39,7 @@ In production it also refuses print-only email and non-https sites.
 | POST   | `/contact` | Contact form. JSON `{name, email, message}`. 5 per 15 min per visitor. |
 | POST   | `/checkout` | Starts Stripe Checkout. JSON `{items: [{sku, size, quantity}]}`; prices come from the catalog. Returns `{url}`. |
 | GET    | `/checkout/session/:id` | Thank-you page summary: paid, total, item names. No personal details. |
-| POST   | `/stripe/webhook` | Stripe's payment notifications (signature checked). Sends the order alert and the customer confirmation, once. |
+| POST   | `/stripe/webhook` | Stripe's payment notifications (signature checked). Sends the order alert and the customer confirmation, once, even if Stripe delivers the same notification twice at the same time (the second gets 409 and Stripe retries). Logs a delayed payment that failed. |
 
 ## Stripe catalog
 
